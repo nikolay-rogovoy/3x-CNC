@@ -48,7 +48,7 @@ BEAM_LEN, BEAM_H, BEAM_D = 480, 100, 50
 BEAM_WALL = 4               # балка X: стальная труба 100x50x4
 BEAM_Z0 = 270
 GANTRY_PLATE_T = 9         # опорная плита портала (поз. 8): лист 10, фрезеровать в 9
-NUT_BR_H, NUT_BR_T, NUT_BR_SHELF = 106, 19, 9  # кронштейн 16.1: высота, стойка, полка (после фрезеровки)
+NUT_BR_H, NUT_BR_T, NUT_BR_SHELF = 106, 19, 8  # кронштейн 16.1: высота, стойка, полка (после фрезеровки)
 X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
 SADDLE_T, SADDLE_W = 20, 200     # ширина 200: каретки Z вне зоны винтов кареток X
@@ -172,7 +172,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
             a(P(15, "щека", "Uzly", "gantry", sorted((xx, xx + s * 6)), (fc - 80, fc + 80), (foot_z + GANTRY_PLATE_T, foot_z + GANTRY_PLATE_T + 100)))
         ax = s * Y_AXIS_X
         # кронштейн 16.1 сварной, всё из листа 10: стойка 2 пластины, задняя грань фрезеруется в 19;
-        # полка фрезеруется в 9; выше верха профиля сужен (край стола)
+        # полка фрезеруется в 8; выше верха профиля сужен (край стола)
         by = (fc - 20 - NUT_BR_T, fc - 20)
         sh = foot_z - NUT_BR_SHELF
         a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 20, ax + s * 20)), by, (foot_z - NUT_BR_H, BASE_TOP), "", True))

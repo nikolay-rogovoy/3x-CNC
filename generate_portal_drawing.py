@@ -579,45 +579,49 @@ def sheet3(msp, ox):
     text(msp, "pered - sleva; t = 6", d.X(0), d.Y(-15), TS)
 
     # ---- поз. 16.1: кронштейн гайки Y, сварной ----
+    bracket_top = g.NUT_BR_H
+    shelf_bottom = bracket_top - g.NUT_BR_SHELF
+    nut_axis = bracket_top - (g.BASE_TOP + g.STRIP + g.CAR_H - g.Y_AXIS_Z)
     d = Det(msp, ox + 440, 420, 1)
     d.title("Poz. 16.1  Kronshtejn gajki Y, svarnoj, stal   1 + 1 zerk.   M 1:1", dv=128)
-    poly(d, [(0, 0), (40, 0), (40, 106), (6, 106), (6, 72), (0, 72)])
-    d.line(6, 97, 40, 97, "Tonkie")
-    d.hole(20, 24.5, 29)
-    d.hdim(0, 40, 106, 9)
-    d.hdim(0, 6, 106, 16)
+    poly(d, [(0, 0), (40, 0), (40, bracket_top), (6, bracket_top), (6, 72), (0, 72)])
+    d.line(6, shelf_bottom, 40, shelf_bottom, "Tonkie")
+    d.hole(20, nut_axis, 29)
+    d.hdim(0, 40, bracket_top, 9)
+    d.hdim(0, 6, bracket_top, 16)
     d.hdim(0, 20, 0, -9)
-    d.vdim(24.5, 106, 0, -8)
+    d.vdim(nut_axis, bracket_top, 0, -8)
     d.vdim(0, 72, 0, -16)
-    d.vdim(0, 106, 40, 8)
-    d.vdim(97, 106, 40, 16, "9 +-0,1")
-    d.leader(20, 24.5, 30, -36, "D29 skvoz - posle svarki")
+    d.vdim(0, bracket_top, 40, 8)
+    d.vdim(shelf_bottom, bracket_top, 40, 16, f"{g.NUT_BR_SHELF} +-0,1")
+    d.leader(20, nut_axis, 30, -36, "D29 skvoz - posle frezerovki")
     text(msp, "vid speredi", d.X(0), d.Y(-46), TS)
     e = Det(msp, ox + 520, 420, 1)
-    poly(e, [(20, 0), (39, 0), (39, 97), (60, 97), (60, 106), (0, 106), (0, 97), (20, 97)])
+    poly(e, [(20, 0), (39, 0), (39, shelf_bottom), (60, shelf_bottom), (60, bracket_top),
+             (0, bracket_top), (0, shelf_bottom), (20, shelf_bottom)])
     for u, sg in ((20, -1), (39, 1)):                    # угловые швы катет 5 под полкой
-        tri = [e.P(u, 97), e.P(u + sg * 5, 97), e.P(u, 92)]
+        tri = [e.P(u, shelf_bottom), e.P(u + sg * 5, shelf_bottom), e.P(u, shelf_bottom - 5)]
         for a, b in zip(tri, tri[1:] + tri[:1]):
             line(msp, a, b)
         h = msp.add_hatch(color=7, dxfattribs={"layer": "Shtrihovka"})
         h.paths.add_polyline_path(tri, is_closed=True)
     for v in (8, 52):
-        vbore(e, v, 97, 106, 6)
-    hbore(e, 20, 39, 24.5, 29)
-    e.line(30, 0, 30, 97, "Tonkie")                    # стык двух пластин стойки
-    e.hdim(0, 60, 106, 9)
+        vbore(e, v, shelf_bottom, bracket_top, 6)
+    hbore(e, 20, 39, nut_axis, 29)
+    e.line(30, 0, 30, shelf_bottom, "Tonkie")            # стык двух пластин стойки
+    e.hdim(0, 60, bracket_top, 9)
     e.hdim(20, 39, 0, -9, "19 +-0,1")
-    e.hdim(0, 8, 106, 16)
-    e.hdim(8, 52, 106, 16)
-    e.leader(39, 94, 16, 10, "shov 5 s dvuh storon, po 34")
+    e.hdim(0, 8, bracket_top, 16)
+    e.hdim(8, 52, bracket_top, 16)
+    e.leader(39, shelf_bottom - 3, 16, 10, "shov 5 s dvuh storon, po 34")
     e.leader(39, 50, 14, -18, "4 otv. M5 po flantsu gajki (K11)")
     text(msp, "vid sboku (pered - sleva)", e.X(0), e.Y(-46), TS)
     notes(msp, e.X(-80), e.Y(-53), [
         "4 otv. M6 skvoz v polke (K12): X 16; 34, Y 8; 52.",
-        "Vse iz lista St3 t=10: stojka - 2 plastiny 40x97",
-        "(stupenka 6x25 vypilit do svarki), svarit paketom",
+        f"Vse iz lista St3 t=10: stojka - 2 plastiny 40x{shelf_bottom}",
+        f"(stupenka 6x{shelf_bottom - 72} vypilit do svarki), svarit paketom",
         "po dlinnym kromkam; polka - 60x34.",
-        "Posle svarki frezerovat: verh polki v t = 9,",
+        f"Posle svarki frezerovat: verh polki v t = {g.NUT_BR_SHELF},",
         "ploskostnost 0,05; zadnyuyu gran (pod flanets) v",
         "t = 19, perpendikulyarno verhu 0,05/40; D29 ot",
         "verha polki, os perpendikulyarna zadnej grani;",
