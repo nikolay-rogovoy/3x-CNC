@@ -58,7 +58,11 @@ Z_RAIL_L, Z_RAIL_DX = 220, 75   # рельсы Z ±75: винты кареток
 CLAMP_SPACER, CLAMP_WALL = 0, 15
 WINDOW_Z0 = 75              # низ окна плиты Z: хвост винта при верхнем положении
 
-TABLE_TOP = BASE_TOP + 10 + 19 + 8
+TABLE_PLATE_T = 20
+TABLE_MDF_T = 10
+SPOILBOARD_BLANK_T = 8
+SPOILBOARD_FINISH_T = 7
+TABLE_TOP = BASE_TOP + TABLE_PLATE_T + TABLE_MDF_T + SPOILBOARD_FINISH_T
 UPRIGHT_D = 80
 UPRIGHT_SHIFT = 30          # стойка смещена назад: балка ближе к центру кареток Y
 Z_CAR_C = 320               # центр пакета кареток Z
@@ -144,9 +148,11 @@ def base_parts(fasteners=False):
     a(P(2, "поперечина зад", "Rama", "base", (-200, 200), (BASE_L - CROSS_D, BASE_L), (FOOT_H, BASE_TOP)))
     # ---------- Стол ----------
     tx0, tx1, ty0, ty1 = -WORK_X / 2, WORK_X / 2, TABLE_Y0, TABLE_Y0 + WORK_Y
-    a(P(4, "плита", "Stol", "base", (tx0, tx1), (ty0, ty1), (BASE_TOP, BASE_TOP + 10)))
-    a(P(4, "МДФ", "Stol", "base", (tx0, tx1), (ty0, ty1), (BASE_TOP + 10, BASE_TOP + 29)))
-    a(P(4, "жертвенный", "Stol", "base", (tx0, tx1), (ty0, ty1), (BASE_TOP + 29, TABLE_TOP)))
+    plate_top = BASE_TOP + TABLE_PLATE_T
+    mdf_top = plate_top + TABLE_MDF_T
+    a(P(4, "плита", "Stol", "base", (tx0, tx1), (ty0, ty1), (BASE_TOP, plate_top)))
+    a(P(4, "МДФ", "Stol", "base", (tx0, tx1), (ty0, ty1), (plate_top, mdf_top)))
+    a(P(4, "жертвенный", "Stol", "base", (tx0, tx1), (ty0, ty1), (mdf_top, TABLE_TOP)))
     return parts
 
 
@@ -536,7 +542,8 @@ BOM = [
     (1, "Лонжерон базы, проф. 40×80 паз 8", f"L={BASE_L}", 2, "6060-T6"),
     (2, "Поперечина базы, проф. 40×80", "L=400", 2, "задняя с отв."),
     (3, "Балка стола, проф. 40×80", f"L={BASE_L - 2 * CROSS_D}", 2, ""),
-    (4, "Стол: Al 10 + МДФ 19 + жертв. МДФ 8", "300×200", 1, "M6 шаг 50"),
+    (4, f"Стол: Al {TABLE_PLATE_T} + МДФ {TABLE_MDF_T} + жертв. {SPOILBOARD_BLANK_T}->{SPOILBOARD_FINISH_T}",
+     "300×200", 1, "M6 шаг 50"),
     (5, "Полоса посадочная под рельс", f"30×{STRIP:g}", 4, "полоса 6, шлифовать"),
     (6, "Рельс HGR15, ось Y", f"L={Y_RAIL_L}", 2, ""),
     (7, "Каретка HGH15CA, ось Y", "", 4, "шаг 100"),

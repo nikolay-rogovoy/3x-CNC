@@ -306,7 +306,8 @@ def draw_assembly(msp):
     dimh(msp, A(0, 0)[0], A(g.Y_AXIS_X, 0)[0], A(0, g.Y_AXIS_Z)[1], AY - 10, k)
     dimv(msp, A(0, 0)[1], A(0, g.Y_AXIS_Z)[1], A(-g.Y_AXIS_X, 0)[0], A(-240, 0)[0] - 10, k)
     dimv(msp, A(0, g.BASE_TOP)[1], A(0, g.TABLE_TOP)[1], A(-150, 0)[0], A(-240, 0)[0] - 10, k)
-    leader(msp, *A(-60, g.BASE_TOP + 20), -20, 22, "Al 10 + MDF 19 + MDF 8")
+    leader(msp, *A(-60, g.BASE_TOP + g.TABLE_PLATE_T), -20, 22,
+           f"Al {g.TABLE_PLATE_T} + MDF {g.TABLE_MDF_T} + MDF {g.SPOILBOARD_BLANK_T}->{g.SPOILBOARD_FINISH_T}")
 
     # --- позиции ---
     for n, x, y, bx, by in [(1, -220, 300, -290, 330), (2.2, -100, 545, -290, 545), (3, -124, 400, -290, 400),
@@ -328,9 +329,9 @@ ASM_BOM = [
     ("2.1", "Poperechina perednyaya, profil 40x80", "L=400", 1, "list 2"),
     ("2.2", "Poperechina zadnyaya, profil 40x80", "L=400", 1, "list 2"),
     ("3", "Balka stola, profil 40x80", "L=485", 2, "list 2"),
-    ("4.1", "Plita stola, Al lit. 5083", "300x200x10", 1, "list 2"),
-    ("4.2", "Osnovanie stola, MDF", "300x200x19", 1, "list 2"),
-    ("4.3", "Zhertvennyj sloj, MDF", "300x200x8", 1, "list 2"),
+    ("4.1", "Plita stola, Al lit. 5083", f"300x200x{g.TABLE_PLATE_T}", 1, "list 2"),
+    ("4.2", "Osnovanie stola, MDF", f"300x200x{g.TABLE_MDF_T}", 1, "list 2"),
+    ("4.3", "Zhertvennyj sloj, MDF", f"300x200x{g.SPOILBOARD_BLANK_T}", 1, f"v {g.SPOILBOARD_FINISH_T}"),
     ("5", "Polosa posadochnaya, stal", "400x30x5,5", 2, "list 2"),
     ("6", "Rels HGR15", "L=400", 2, "pokup., E=20"),
     ("9", "SHVP DFU1605 C7 (spravochno)", "L~400", 2, "pokup."),
@@ -349,8 +350,8 @@ ASM_BOM = [
     ("K5", "Vint M6x12 DIN 7991 + T-gajka M6", "", 16, "plita 32"),
     ("K6", "Vint M5x12 DIN 7991 + T-gajka M5", "", 16, "polosy"),
     ("K7", "Vint M4x16 DIN 912", "", 14, "relsy"),
-    ("K8", "Vint M6x16 DIN 7991 + T-gajka M6", "", 4, "plita stola"),
-    ("K9", "Vint M6x35 DIN 7991", "", 4, "MDF"),
+    ("K8", "Vint M6x25 DIN 7991 + T-gajka M6", "", 4, "plita stola"),
+    ("K9", "Vint M6x25 DIN 7991", "", 4, "MDF"),
     ("K10", "Vint M5 DIN 912 pod BK/BF, dlina po mestu", "", 8, "sm. p. 9"),
     ("K11", "Vint M5x10 DIN 912", "", 8, "motory"),
     ("K12", "T-gajka M8 paz 8", "", 4, "opory 24"),
@@ -377,7 +378,7 @@ ASM_NOTES = [
     "     po hodu karetki; motory 13 na plity 31 (K11);",
     "  h) plita stola 4.1 na balki (K8); MDF 4.2, 4.3",
     "     (K9); posle sborki stanka frezerovat 4.3",
-    "     \"na sebya\", 0,3-0,5 mm.",
+    f"     na vysotu {g.TABLE_TOP} (nominalno snyat 1 mm).",
     "3. Rezba M8 v Al: fiksator srednej prochnosti.",
     "4. T-gajki - vstavnye (\"molotok\"): stavyatsya",
     "   v sobrannuyu ramu.",
@@ -632,11 +633,11 @@ def details(msp, ox):
     d.vdim(50, 150, 0, -8)
     d.leader(275, 175, 8, 14, "24 otv. M6 skvoz")
     d.leader(274, 50, 30, -12, "4 otv. D6,6, zenk. D13x90 (K8)")
-    text(msp, "t = 10 +-0,1 po postavke, ne frezerovat", d.X(0), d.Y(-38), TS)
+    text(msp, f"t = {g.TABLE_PLATE_T} +-0,1 po postavke, ne frezerovat", d.X(0), d.Y(-38), TS)
 
     # ---- поз. 4.2, 4.3: МДФ, 1:2.5 ----
     d = Det(msp, ox + 255, 52, 2.5)
-    d.title("Poz. 4.2 (t=19), 4.3 (t=8)  MDF   po 1 sht.   M 1:2,5", dv=106)
+    d.title(f"Poz. 4.2 (t={g.TABLE_MDF_T}), 4.3 (t={g.SPOILBOARD_BLANK_T})  MDF   po 1 sht.   M 1:2,5", dv=106)
     d.rect(0, 0, 300, 200)
     corners = {(25, 25), (275, 25), (25, 175), (275, 175)}
     for i in range(6):
@@ -650,6 +651,7 @@ def details(msp, ox):
     d.leader(275, 175, 8, 14, "24 otv. D7 skvoz, raspolozhenie kak 4.1")
     d.leader(25, 25, 12, -20, "4.3: 4 ugl. otv. zenk. D14x90, gl. +2")
     text(msp, "Propitat epoksidkoj / gruntom", d.X(0), d.Y(-38), TS)
+    text(msp, f"4.3: posle sborki frezerovat v {g.SPOILBOARD_FINISH_T}", d.X(0), d.Y(-43), TS)
 
     # ---- примечания ----
     notes(msp, ox + 455, 135, [

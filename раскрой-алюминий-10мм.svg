@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270mm" height="144mm" viewBox="0 0 270 144">
+  <title>Раскрой алюминия 10 мм для монтажных плит оси X</title>
+  <style>
+    text { font-family: sans-serif; font-size: 4.5px; fill: #172435; }
+    .title { font-size: 7px; font-weight: bold; }
+    .part { stroke: #172435; stroke-width: .35; }
+    .finish { fill: none; stroke: #394960; stroke-width: .25; stroke-dasharray: 1.5 1; }
+    .kerf { fill: none; stroke: #a42b22; stroke-width: .45; }
+    .dimension { fill: none; stroke: #394960; stroke-width: .25; }
+    .label { text-anchor: middle; }
+  </style>
+  <text class="title" x="15" y="12">Раскрой алюминия 10 мм · плита 240 × 75 мм</text>
+  <text x="15" y="20">Монтажные плиты оси X. Марка сплава на чертеже не задана. Размеры в мм.</text>
+  <g transform="translate(15 27)">
+    <rect width="240" height="75" fill="#fff" stroke="#172435" stroke-width=".5"/>
+    <rect class="part" x="3" y="4" width="87" height="66" fill="#faebd2"/>
+    <rect class="part" x="92" y="4" width="46" height="66" fill="#dcefe5"/>
+    <rect class="part" x="140" y="4" width="91" height="66" fill="#e9e3f6"/>
+    <g class="finish">
+      <rect x="6" y="7" width="81" height="60"/>
+      <rect x="95" y="7" width="40" height="60"/>
+      <rect x="143" y="7" width="85" height="60"/>
+    </g>
+    <path class="kerf" d="M 91 0 V 75 M 139 0 V 75"/>
+    <g class="label">
+      <text x="46.5" y="35">Поз. 19.1 · BK12 X</text>
+      <text x="46.5" y="44">87 × 66</text>
+      <text x="115" y="35">Поз. 19.2 · BF12 X</text>
+      <text x="115" y="44">46 × 66</text>
+      <text x="185.5" y="35">Поз. 19.3 · мотор X</text>
+      <text x="185.5" y="44">91 × 66</text>
+    </g>
+    <path class="dimension" d="M 0 76 V 85 M 240 76 V 85 M 0 82 H 240 M -1 83 l 2 -2 M 239 83 l 2 -2 M -1 0 H -10 M -1 75 H -10 M -7 0 V 75 M -8 1 l 2 -2 M -8 76 l 2 -2"/>
+    <text class="label" x="120" y="80.5">240</text>
+    <text class="label" transform="translate(-8.5 37.5) rotate(-90)">75</text>
+  </g>
+  <text x="15" y="119">Пунктир — чистовой габарит; от него до кромки заготовки 3 мм.</text>
+  <text x="15" y="126">Красная линия — ось общего пропила 2 мм. До чистовой кромки 4 мм.</text>
+  <text x="15" y="133">Левые верхние углы: поз. 19.1–19.3 (3; 4), (92; 4), (140; 4).</text>
+</svg>

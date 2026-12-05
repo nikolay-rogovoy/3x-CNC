@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="430mm" height="388mm" viewBox="0 0 430 388">
+<svg xmlns="http://www.w3.org/2000/svg" width="430mm" height="605mm" viewBox="0 0 430 605">
   <title>Раскрой литой прецизионной плиты 5083, 20 мм</title>
   <style>
     text { font-family: sans-serif; font-size: 4.5px; fill: #172435; }
@@ -9,30 +9,35 @@
     .dimension { fill: none; stroke: #394960; stroke-width: .25; }
     .label { text-anchor: middle; }
   </style>
-  <text class="title" x="15" y="12">Раскрой алюминия 5083, 20 мм · плита 400 × 305 мм</text>
+  <text class="title" x="15" y="12">Раскрой алюминия 5083, 20 мм · плита 400 × 515 мм</text>
   <text x="15" y="20">Литая прецизионная плита, фрезерованная с двух сторон. Все размеры в мм.</text>
   <g transform="translate(15 27)">
-    <rect width="400" height="305" fill="#fff" stroke="#172435" stroke-width=".5"/>
+    <rect width="400" height="515" fill="#fff" stroke="#172435" stroke-width=".5"/>
     <rect class="part" x="3" y="3" width="206" height="298" fill="#dfedfa"/>
     <rect class="part" x="211" y="3" width="186" height="246" fill="#dcefe5"/>
+    <rect class="part" x="3" y="303" width="306" height="206" fill="#faebd2"/>
     <g class="finish">
       <rect x="6" y="6" width="200" height="292"/>
       <rect x="214" y="6" width="180" height="240"/>
+      <rect x="6" y="306" width="300" height="200"/>
     </g>
-    <path class="kerf" d="M 210 0 V 305"/>
+    <path class="kerf" d="M 210 0 V 301 M 0 302 H 400"/>
     <g class="label">
       <text x="106" y="135">Поз. 22 · суппорт X</text>
       <text x="106" y="145">206 × 298</text>
       <text x="304" y="113">Поз. 26 · плита Z</text>
       <text x="304" y="123">186 × 246</text>
+      <text x="156" y="401">Поз. 4.1 · плита стола</text>
+      <text x="156" y="411">306 × 206</text>
     </g>
-    <path class="dimension" d="M 0 306 V 315 M 400 306 V 315 M 0 312 H 400 M -1 313 l 2 -2 M 399 313 l 2 -2 M -1 0 H -10 M -1 305 H -10 M -7 0 V 305 M -8 1 l 2 -2 M -8 306 l 2 -2"/>
-    <text class="label" x="200" y="310.5">400</text>
-    <text class="label" transform="translate(-8.5 152.5) rotate(-90)">305</text>
+    <path class="dimension" d="M 0 516 V 525 M 400 516 V 525 M 0 522 H 400 M -1 523 l 2 -2 M 399 523 l 2 -2 M -1 0 H -10 M -1 515 H -10 M -7 0 V 515 M -8 1 l 2 -2 M -8 516 l 2 -2"/>
+    <text class="label" x="200" y="520.5">400</text>
+    <text class="label" transform="translate(-8.5 257.5) rotate(-90)">515</text>
   </g>
-  <text x="15" y="349">Пунктир — чистовой габарит; от него до кромки заготовки 3 мм.</text>
-  <text x="15" y="356">Красная линия — ось общего пропила 2 мм. До чистовой кромки 4 мм.</text>
-  <text x="15" y="363">Левые верхние углы заготовок от угла плиты: поз. 22 (3; 3), поз. 26 (211; 3).</text>
-  <text x="15" y="370">Заводские плоскости сохранить. Припуска по толщине нет.</text>
-  <text x="15" y="377">Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно по чертежу портала.</text>
+  <text x="15" y="559">Пунктир — чистовой габарит; от него до кромки заготовки 3 мм.</text>
+  <text x="15" y="566">Красная линия — ось общего пропила 2 мм. До чистовой кромки 4 мм.</text>
+  <text x="15" y="573">Левые верхние углы: поз. 22 (3; 3), поз. 26 (211; 3), поз. 4.1 (3; 303).</text>
+  <text x="15" y="580">Заводские плоскости сохранить. Припуска по толщине нет.</text>
+  <text x="15" y="587">Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно по чертежу портала.</text>
+  <text x="15" y="594">На листе шириной 1500 мм все три заготовки можно заказать в один поперечный ряд.</text>
 </svg>
