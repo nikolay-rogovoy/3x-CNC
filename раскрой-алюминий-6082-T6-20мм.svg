@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="290mm" height="443mm" viewBox="0 0 290 443">
+  <title>Раскрой плиты 6082-T6, 20 мм, для колец хомутов</title>
+  <style>
+    text { font-family: sans-serif; font-size: 4.5px; fill: #172435; }
+    .title { font-size: 7px; font-weight: bold; }
+    .part { stroke: #172435; stroke-width: .35; fill: #dfedfa; }
+    .finish { fill: none; stroke: #394960; stroke-width: .25; stroke-dasharray: 1.5 1; }
+    .kerf { fill: none; stroke: #a42b22; stroke-width: .45; }
+    .dimension { fill: none; stroke: #394960; stroke-width: .25; }
+    .label { text-anchor: middle; }
+  </style>
+  <text class="title" x="15" y="12">Раскрой алюминия 6082-T6, 20 мм · плита 260 × 360 мм</text>
+  <text x="15" y="20">Поз. 28: шесть колец, по три на каждый хомут. Все размеры в мм.</text>
+  <g transform="translate(15 27)">
+    <rect width="260" height="360" fill="#fff" stroke="#172435" stroke-width=".5"/>
+    <rect class="part" x="3" y="4" width="126" height="116"/>
+    <rect class="part" x="131" y="4" width="126" height="116"/>
+    <rect class="part" x="3" y="122" width="126" height="116"/>
+    <rect class="part" x="131" y="122" width="126" height="116"/>
+    <rect class="part" x="3" y="240" width="126" height="116"/>
+    <rect class="part" x="131" y="240" width="126" height="116"/>
+    <g class="finish">
+      <rect x="6" y="7" width="120" height="110"/>
+      <rect x="134" y="7" width="120" height="110"/>
+      <rect x="6" y="125" width="120" height="110"/>
+      <rect x="134" y="125" width="120" height="110"/>
+      <rect x="6" y="243" width="120" height="110"/>
+      <rect x="134" y="243" width="120" height="110"/>
+    </g>
+    <path class="kerf" d="M 130 0 V 360 M 0 121 H 260 M 0 239 H 260"/>
+    <g class="label">
+      <text x="66" y="58">Поз. 28 · хомут 1</text>
+      <text x="66" y="67">126 × 116</text>
+      <text x="194" y="58">Поз. 28 · хомут 2</text>
+      <text x="194" y="67">126 × 116</text>
+      <text x="66" y="176">Поз. 28 · хомут 1</text>
+      <text x="66" y="185">126 × 116</text>
+      <text x="194" y="176">Поз. 28 · хомут 2</text>
+      <text x="194" y="185">126 × 116</text>
+      <text x="66" y="294">Поз. 28 · хомут 1</text>
+      <text x="66" y="303">126 × 116</text>
+      <text x="194" y="294">Поз. 28 · хомут 2</text>
+      <text x="194" y="303">126 × 116</text>
+    </g>
+    <path class="dimension" d="M 0 361 V 370 M 260 361 V 370 M 0 367 H 260 M -1 368 l 2 -2 M 259 368 l 2 -2 M -1 0 H -10 M -1 360 H -10 M -7 0 V 360 M -8 1 l 2 -2 M -8 361 l 2 -2"/>
+    <text class="label" x="130" y="365.5">260</text>
+    <text class="label" transform="translate(-8.5 180) rotate(-90)">360</text>
+  </g>
+  <text x="15" y="404">Пунктир — чистовой габарит; от него до кромки заготовки 3 мм.</text>
+  <text x="15" y="411">Красная линия — ось общего пропила 2 мм. До чистовой кромки 4 мм.</text>
+  <text x="15" y="418">Левые верхние углы: X = 3 и 131 в каждом ряду; Y = 4, 122 и 240.</text>
+  <text x="15" y="425">Чистовой габарит кольца 120 × 110. Толщина заготовки 20 мм.</text>
+  <text x="15" y="432">Ø80 H7 расточить в пакете из трёх колец одного хомута.</text>
+</svg>
