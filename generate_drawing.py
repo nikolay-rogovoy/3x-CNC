@@ -237,7 +237,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
     a(cyl(23, "фланец гайки Z", "SHVP", "head", "z", tx, zaxis_y, FLANGE_R, nut_top - FLANGE_T, nut_top))
     clamp_y = zf - CLAMP_SPACER
     axis_y = clamp_y - CLAMP_WALL - SPINDLE_D / 2
-    for cz in (pz0 + 10, pz0 + 120):              # 2 хомута по 3 кольца Al 20
+    for cz in (pz0 + 10, pz0 + 120):              # 2 хомута по 3 кольца Al 5083, 20 мм
         for k in range(3):
             a(P(28, "хомут", "Golova", "head", (tx - 60, tx + 60), (axis_y - SPINDLE_D / 2 - CLAMP_WALL, clamp_y), (cz + 20 * k, cz + 20 * k + 20)))
     a(cyl(29, "шпиндель", "Golova", "head", "z", tx, axis_y, SPINDLE_D / 2, nose, nose + SPINDLE_L))
@@ -567,7 +567,7 @@ BOM = [
     (25, "Каретка HGH15CA, ось Z", "", 4, "шаг 80"),
     (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, "Al"),
     (27, "Рельс HGR15, ось Z", f"L={Z_RAIL_L}", 2, ""),
-    (28, "Кольцо хомута шпинделя диам. 80", "120×110×20", 6, "Al 20"),
+    (28, "Кольцо хомута шпинделя диам. 80", "120×110×20", 6, "Al 5083"),
     (29, "Шпиндель 1,5 кВт, ER11, воздух", "диам. 80", 1, "s VFD 220 V"),
     (30, "Плита угловая передняя", "130×80×6", 2, "сталь"),
     (31, "Плита угловая задняя, моторная", "130×80×6", 2, "сталь"),

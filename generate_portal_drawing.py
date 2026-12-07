@@ -246,7 +246,7 @@ ASM_BOM = [
     ("25", "Karetka HGH15CA (os Z)", "", 4, "pokup."),
     ("26", "Plita Z, Al lit. 5083", "180x240x20", 1, "list 2"),
     ("27", "Rels HGR15 (os Z)", "L=220", 2, "pokup., E=20"),
-    ("28", "Kolco homuta shpindelya D80, Al 20", "120x110x20", 6, "list 3"),
+    ("28", "Kolco homuta shpindelya D80, Al lit. 5083", "120x110x20", 6, "list 3"),
     ("29", "Shpindel 1,5 kVt ER11, D80", "", 1, "pokup."),
     ("K1", "Vint M8x100 DIN 912 + gajka DIN 985 + shajba DIN 9021", "", 4, "stojka - balka"),
     ("K2", "Vint M8x65 DIN 912 + gajka DIN 985", "", 8, "scheki - stojka"),
@@ -784,7 +784,7 @@ def sheet3(msp, ox):
 
     # ---- поз. 28: хомут ----
     d = Det(msp, ox + 330, 30, 1)
-    d.title("Poz. 28  Kolco homuta shpindelya, Al 20 (6082-T6)   6 sht.   M 1:1 (vid sverhu)", dv=132)
+    d.title("Poz. 28  Kolco homuta shpindelya, Al litaya 5083 t=20   6 sht.   M 1:1", dv=132)
     d.rect(0, 0, 120, 110)
     d.hole(60, 55, 80)
     d.line(59, 95, 59, 110)

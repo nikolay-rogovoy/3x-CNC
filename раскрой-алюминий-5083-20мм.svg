@@ -1,43 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="430mm" height="605mm" viewBox="0 0 430 605">
-  <title>Раскрой литой прецизионной плиты 5083, 20 мм</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="145.2mm" viewBox="0 0 1620 560">
+  <title>Раскрой: алюминий 5083, 20 мм, 1500 × 250 мм</title>
   <style>
-    text { font-family: sans-serif; font-size: 4.5px; fill: #172435; }
-    .title { font-size: 7px; font-weight: bold; }
-    .part { stroke: #172435; stroke-width: .35; }
-    .finish { fill: none; stroke: #394960; stroke-width: .25; stroke-dasharray: 1.5 1; }
-    .kerf { fill: none; stroke: #a42b22; stroke-width: .45; }
-    .dimension { fill: none; stroke: #394960; stroke-width: .25; }
-    .label { text-anchor: middle; }
+    text { font-family: sans-serif; font-size: 19px; fill: #172435; }
+    .title { font-size: 28px; font-weight: bold; }
+    .part { stroke: #172435; stroke-width: .9; }
+    .finish { fill: none; stroke: #394960; stroke-width: .7; stroke-dasharray: 4 3; }
+    .dimension { fill: none; stroke: #394960; stroke-width: 1; }
+    .center { text-anchor: middle; }
+    .small { font-size: 15px; }
   </style>
-  <text class="title" x="15" y="12">Раскрой алюминия 5083, 20 мм · плита 400 × 515 мм</text>
-  <text x="15" y="20">Литая прецизионная плита, фрезерованная с двух сторон. Все размеры в мм.</text>
-  <g transform="translate(15 27)">
-    <rect width="400" height="515" fill="#fff" stroke="#172435" stroke-width=".5"/>
-    <rect class="part" x="3" y="3" width="206" height="298" fill="#dfedfa"/>
-    <rect class="part" x="211" y="3" width="186" height="246" fill="#dcefe5"/>
-    <rect class="part" x="3" y="303" width="306" height="206" fill="#faebd2"/>
-    <g class="finish">
-      <rect x="6" y="6" width="200" height="292"/>
-      <rect x="214" y="6" width="180" height="240"/>
-      <rect x="6" y="306" width="300" height="200"/>
-    </g>
-    <path class="kerf" d="M 210 0 V 301 M 0 302 H 400"/>
-    <g class="label">
-      <text x="106" y="135">Поз. 22 · суппорт X</text>
-      <text x="106" y="145">206 × 298</text>
-      <text x="304" y="113">Поз. 26 · плита Z</text>
-      <text x="304" y="123">186 × 246</text>
-      <text x="156" y="401">Поз. 4.1 · плита стола</text>
-      <text x="156" y="411">306 × 206</text>
-    </g>
-    <path class="dimension" d="M 0 516 V 525 M 400 516 V 525 M 0 522 H 400 M -1 523 l 2 -2 M 399 523 l 2 -2 M -1 0 H -10 M -1 515 H -10 M -7 0 V 515 M -8 1 l 2 -2 M -8 516 l 2 -2"/>
-    <text class="label" x="200" y="520.5">400</text>
-    <text class="label" transform="translate(-8.5 257.5) rotate(-90)">515</text>
+  <text x="60" y="37" class="title">Раскрой: алюминий 5083, 20 мм · полоса 1500 × 250 мм</text>
+  <text x="60" y="63">К покупке: 0,25 пог. м при ширине 1500 мм · размеры в мм</text>
+  <g transform="translate(60 84)">
+    <rect width="1500" height="250" fill="#fff" stroke="#172435" stroke-width="1.5"/>
+    <rect class="part" x="5" y="5" width="306" height="206" fill="#faebd2"/>
+    <rect class="finish" x="8" y="8" width="300" height="200"/>
+  <text x="158.0" y="114.0" class="center">4.1 · стол</text>
+    <rect class="part" x="316" y="5" width="298" height="206" fill="#dfedfa"/>
+    <rect class="finish" x="319" y="8" width="292" height="200"/>
+  <text x="465.0" y="114.0" class="center">22 · суппорт X</text>
+    <rect class="part" x="619" y="5" width="246" height="186" fill="#dcefe5"/>
+    <rect class="finish" x="622" y="8" width="240" height="180"/>
+  <text x="742.0" y="104.0" class="center">26 · плита Z</text>
+    <rect class="part" x="870" y="5" width="126" height="116" fill="#e9e3f6"/>
+    <rect class="finish" x="873" y="8" width="120" height="110"/>
+    <text x="933" y="69" class="center">28 · кольцо</text>
+    <rect class="part" x="1001" y="5" width="126" height="116" fill="#e9e3f6"/>
+    <rect class="finish" x="1004" y="8" width="120" height="110"/>
+    <text x="1064" y="69" class="center">28 · кольцо</text>
+    <rect class="part" x="1132" y="5" width="126" height="116" fill="#e9e3f6"/>
+    <rect class="finish" x="1135" y="8" width="120" height="110"/>
+    <text x="1195" y="69" class="center">28 · кольцо</text>
+    <rect class="part" x="870" y="126" width="126" height="116" fill="#e9e3f6"/>
+    <rect class="finish" x="873" y="129" width="120" height="110"/>
+    <text x="933" y="190" class="center">28 · кольцо</text>
+    <rect class="part" x="1001" y="126" width="126" height="116" fill="#e9e3f6"/>
+    <rect class="finish" x="1004" y="129" width="120" height="110"/>
+    <text x="1064" y="190" class="center">28 · кольцо</text>
+    <rect class="part" x="1132" y="126" width="126" height="116" fill="#e9e3f6"/>
+    <rect class="finish" x="1135" y="129" width="120" height="110"/>
+    <text x="1195" y="190" class="center">28 · кольцо</text>
+    <text x="1380" y="131" class="center">Остаток полосы</text>
+    <path class="dimension" d="M 0 253 V 274 M 1500 253 V 274 M 0 270 H 1500 M -3 273 l 6 -6 M 1497 273 l 6 -6 M -3 0 H -26 M -3 250 H -26 M -20 0 V 250 M -23 3 l 6 -6 M -23 253 l 6 -6"/>
+    <text x="750" y="290" class="center">1500</text>
+    <text class="center" transform="translate(-26 125) rotate(-90)">250</text>
   </g>
-  <text x="15" y="559">Пунктир — чистовой габарит; от него до кромки заготовки 3 мм.</text>
-  <text x="15" y="566">Красная линия — ось общего пропила 2 мм. До чистовой кромки 4 мм.</text>
-  <text x="15" y="573">Левые верхние углы: поз. 22 (3; 3), поз. 26 (211; 3), поз. 4.1 (3; 303).</text>
-  <text x="15" y="580">Заводские плоскости сохранить. Припуска по толщине нет.</text>
-  <text x="15" y="587">Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно по чертежу портала.</text>
-  <text x="15" y="594">На листе шириной 1500 мм все три заготовки можно заказать в один поперечный ряд.</text>
+  <text x="60" y="401">Габариты заготовок после резки: поперёк листа × вдоль листа × толщина.</text>
+  <text x="60" y="423">Пунктир — чистовой контур. Припуск 3 мм на кромку включён; зазор между заготовками 5 мм под пропил.</text>
+  <text x="60" y="448" class="small">4.1 · стол: 306 × 206 × 20, 1 шт., X = 5</text>
+  <text x="526" y="448" class="small">22 · суппорт X: 298 × 206 × 20, 1 шт., X = 316</text>
+  <text x="992" y="448" class="small">26 · плита Z: 246 × 186 × 20, 1 шт., X = 619</text>
+  <text x="60" y="469" class="small">28 · кольцо: 126 × 116 × 20, 6 шт. X = 870, 1001, 1132 в обоих рядах; Y = 5 и 126.</text>
+  <text x="60" y="490" class="small">X и Y — координаты левого верхнего угла заготовки от угла полосы. Для поз. 4.1, 22 и 26: Y = 5.</text>
+  <text x="60" y="512" class="small">Литая прецизионная 5083, фрезерованная с двух сторон. Заводские плоскости сохранить.</text>
+  <text x="60" y="532" class="small">Поз. 22 и 26 развёрнуты. Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно.</text>
+  <text x="60" y="552" class="small">В каждом хомуте Ø80 H7 расточить пакетом из трёх колец.</text>
 </svg>
