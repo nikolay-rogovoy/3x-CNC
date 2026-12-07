@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="168.5mm" viewBox="0 0 1620 650">
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="204.5mm" viewBox="0 0 1690 823">
   <title>Раскрой v2.3: алюминий 6082-T651, 20 мм, 1500 × 250 мм</title>
   <style>
     text { font-family: sans-serif; font-size: 19px; fill: #172435; }
@@ -9,6 +9,7 @@
     .dimension { fill: none; stroke: #394960; stroke-width: 1; }
     .center { text-anchor: middle; }
     .small { font-size: 15px; }
+    .cut-label { fill: #a42b22; }
   </style>
   <text x="60" y="37" class="title">Раскрой v2.3: алюминий 6082-T651, 20 мм · полоса 1500 × 250 мм</text>
   <text x="60" y="63">К покупке: 0,25 пог. м при ширине 1500 мм · размеры в мм</text>
@@ -52,20 +53,97 @@
     <text x="1174" y="198" class="center small">124 × 114</text>
     <path class="cut" d="M 3.5 3.5 H 1237.5 M 3.5 3.5 V 210.5 H 609.5 M 310.5 3.5 V 210.5 M 609.5 3.5 V 210.5 M 609.5 190.5 H 856.5 M 856.5 3.5 V 237.5 H 1237.5 V 3.5 M 856.5 120.5 H 1237.5 M 983.5 3.5 V 237.5 M 1110.5 3.5 V 237.5"/>
     <text x="1380" y="131" class="center">Остаток полосы</text>
-    <path class="dimension" d="M 0 253 V 274 M 1500 253 V 274 M 0 270 H 1500 M -3 273 l 6 -6 M 1497 273 l 6 -6 M -3 0 H -26 M -3 250 H -26 M -20 0 V 250 M -23 3 l 6 -6 M -23 253 l 6 -6"/>
-    <text x="750" y="290" class="center">1500</text>
+    <g class="dimension">
+      <!-- Цепь X: кромки заготовок, ширина проходов и край листа. -->
+      <path d="M 0 274 H 1500 M 0 253 V 327 M 1500 253 V 327
+               M 5 256 V 281 M 309 256 V 281 M 312 256 V 281
+               M 608 256 V 281 M 611 256 V 281 M 855 256 V 281 M 858 256 V 281
+               M 982 256 V 281 M 985 256 V 281 M 1109 256 V 281 M 1112 256 V 281
+               M 1236 256 V 281 M 1239 256 V 281"/>
+      <path d="M 2.5 274 V 289 L 18 300 M 310.5 274 V 289 M 609.5 274 V 289
+               M 856.5 274 V 289 M 983.5 274 V 289 M 1110.5 274 V 289 M 1237.5 274 V 289"/>
+      <path d="M 0 323 H 1500 M -3 326 l 6 -6 M 1497 326 l 6 -6
+               M -3 0 H -26 M -3 250 H -26 M -20 0 V 250 M -23 3 l 6 -6 M -23 253 l 6 -6"/>
+      <!-- Цепь Y: два ряда колец, проходы и остаток до края. -->
+      <path d="M 1530 0 V 250 M 1504 0 H 1536 M 1504 250 H 1536
+               M 1524 5 H 1536 M 1524 119 H 1536 M 1524 122 H 1536
+               M 1524 236 H 1536 M 1524 239 H 1536
+               M 1530 2.5 H 1545 M 1530 120.5 H 1545 M 1530 237.5 H 1540 L 1548 220 H 1555
+               M 1530 244.5 H 1540 L 1548 252 H 1555"/>
+    </g>
+    <text x="60" y="302" class="small">X · поперёк полосы</text>
+    <g class="center small">
+      <text x="157" y="269">304</text>
+      <text x="460" y="269">296</text>
+      <text x="733" y="269">244</text>
+      <text x="920" y="269">124</text>
+      <text x="1047" y="269">124</text>
+      <text x="1174" y="269">124</text>
+      <text x="1369.5" y="269">261</text>
+      <text x="20" y="317">2 + 3</text>
+      <g class="cut-label">
+        <text x="310.5" y="305">3</text>
+        <text x="609.5" y="305">3</text>
+        <text x="856.5" y="305">3</text>
+        <text x="983.5" y="305">3</text>
+        <text x="1110.5" y="305">3</text>
+        <text x="1237.5" y="305">3</text>
+      </g>
+    </g>
+    <g class="small">
+      <text x="1515" y="-15">Y · кольца</text>
+      <text x="1557" y="8">2 + 3</text>
+      <text x="1542" y="67">114</text>
+      <text x="1557" y="126" class="cut-label">3</text>
+      <text x="1542" y="184">114</text>
+      <text x="1561" y="225" class="cut-label">3</text>
+      <text x="1561" y="257">11</text>
+    </g>
+    <text x="750" y="318" class="center">1500</text>
     <text class="center" transform="translate(-26 125) rotate(-90)">250</text>
   </g>
-  <text x="60" y="401">Габариты заготовок после резки: поперёк листа × вдоль листа × толщина.</text>
-  <text x="60" y="425">Пунктир — чистовой контур; красная линия — ось прохода фрезы Ø3. Припуск включён в размер заготовок.</text>
-  <text x="60" y="452" class="small">От исходной кромки до чистового контура: 2 мм отступ + 3 мм проход + 2 мм припуск = 7 мм.</text>
-  <text x="60" y="473" class="small">Между чистовыми контурами: 2 мм припуск + 3 мм проход + 2 мм припуск = 7 мм.</text>
-  <text x="60" y="494" class="small">4.1 · стол: 304 × 204 × 20, 1 шт., X = 5</text>
-  <text x="526" y="494" class="small">22 · суппорт X: 296 × 204 × 20, 1 шт., X = 312</text>
-  <text x="992" y="494" class="small">26 · плита Z: 244 × 184 × 20, 1 шт., X = 611</text>
-  <text x="60" y="515" class="small">28 · кольцо: 124 × 114 × 20, 6 шт. X = 858, 985, 1112 в обоих рядах; Y = 5 и 122.</text>
-  <text x="60" y="536" class="small">X и Y — координаты левого верхнего угла заготовки от угла полосы. Для поз. 4.1, 22 и 26: Y = 5.</text>
-  <text x="60" y="558" class="small">Поз. 4.1, 22, 26: фрезеровать обе плоскости до 18 ±0,1 мм. Кольца поз. 28 оставить 20 мм.</text>
-  <text x="60" y="579" class="small">Поз. 22 и 26 развёрнуты. Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно.</text>
-  <text x="60" y="600" class="small">В каждом хомуте Ø80 H7 расточить пакетом из трёх колец.</text>
+  <text x="60" y="440">Габариты заготовок после резки: поперёк листа × вдоль листа × толщина.</text>
+  <text x="60" y="464">Пунктир — чистовой контур; красным — ось прохода фрезы Ø3 и ширина реза. Припуск 2 мм на кромку включён.</text>
+  <text x="60" y="492" class="small">4.1 · стол: 304 × 204 × 20, 1 шт., X = 5</text>
+  <text x="526" y="492" class="small">22 · суппорт X: 296 × 204 × 20, 1 шт., X = 312</text>
+  <text x="992" y="492" class="small">26 · плита Z: 244 × 184 × 20, 1 шт., X = 611</text>
+  <text x="60" y="513" class="small">28 · кольцо: 124 × 114 × 20, 6 шт. X = 858, 985, 1112 в обоих рядах; Y = 5 и 122.</text>
+  <text x="60" y="534" class="small">X и Y — координаты левого верхнего угла заготовки от угла полосы. Для поз. 4.1, 22 и 26: Y = 5.</text>
+  <text x="60" y="555" class="small">Поз. 4.1, 22, 26: фрезеровать обе плоскости до 18 ±0,1 мм. Кольца поз. 28 оставить 20 мм.</text>
+  <text x="60" y="576" class="small">Поз. 22 и 26 развёрнуты. Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно.</text>
+  <text x="60" y="597" class="small">В каждом хомуте Ø80 H7 расточить пакетом из трёх колец.</text>
+  <g transform="translate(60 630)">
+    <text x="0" y="0">Начало раскроя · в увеличенном виде</text>
+    <text x="0" y="27" class="small">Край листа</text>
+    <text x="322" y="27" class="small">Чистовой контур</text>
+    <rect x="0" y="40" width="92" height="40" fill="#edf0f2" class="part"/>
+    <rect x="92" y="40" width="138" height="40" fill="#f6e2de" class="part"/>
+    <rect x="230" y="40" width="92" height="40" fill="#faebd2" class="part"/>
+    <path class="cut" d="M 161 38 V 81"/>
+    <path class="finish" d="M 322 32 V 83"/>
+    <g class="center small">
+      <text x="46" y="65">2 · отступ</text>
+      <text x="161" y="100" class="cut-label">3 · проход Ø3</text>
+      <text x="276" y="65">2 · припуск</text>
+      <text x="161" y="145">7</text>
+    </g>
+    <path class="dimension" d="M 0 85 V 134 M 322 85 V 134 M 0 129 H 322 M -3 132 l 6 -6 M 319 132 l 6 -6"/>
+  </g>
+  <g transform="translate(800 630)">
+    <text x="0" y="0">Между соседними деталями · в увеличенном виде</text>
+    <text x="0" y="27" class="small">Чистовой контур</text>
+    <text x="322" y="27" class="small">Чистовой контур</text>
+    <rect x="0" y="40" width="92" height="40" fill="#faebd2" class="part"/>
+    <rect x="92" y="40" width="138" height="40" fill="#f6e2de" class="part"/>
+    <rect x="230" y="40" width="92" height="40" fill="#faebd2" class="part"/>
+    <path class="cut" d="M 161 38 V 81"/>
+    <path class="finish" d="M 0 32 V 83 M 322 32 V 83"/>
+    <g class="center small">
+      <text x="46" y="65">2 · припуск</text>
+      <text x="161" y="100" class="cut-label">3 · проход Ø3</text>
+      <text x="276" y="65">2 · припуск</text>
+      <text x="161" y="145">7</text>
+    </g>
+    <path class="dimension" d="M 0 85 V 134 M 322 85 V 134 M 0 129 H 322 M -3 132 l 6 -6 M 319 132 l 6 -6"/>
+  </g>
 </svg>
