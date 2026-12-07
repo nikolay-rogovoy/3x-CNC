@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="145.2mm" viewBox="0 0 1620 560">
+<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="168.5mm" viewBox="0 0 1620 650">
   <title>Раскрой v2.3: алюминий 6082-T651, 20 мм, 1500 × 250 мм</title>
   <style>
     text { font-family: sans-serif; font-size: 19px; fill: #172435; }
     .title { font-size: 28px; font-weight: bold; }
     .part { stroke: #172435; stroke-width: .9; }
     .finish { fill: none; stroke: #394960; stroke-width: .7; stroke-dasharray: 4 3; }
+    .cut { fill: none; stroke: #a42b22; stroke-width: 1; }
     .dimension { fill: none; stroke: #394960; stroke-width: 1; }
     .center { text-anchor: middle; }
     .small { font-size: 15px; }
@@ -13,46 +14,58 @@
   <text x="60" y="63">К покупке: 0,25 пог. м при ширине 1500 мм · размеры в мм</text>
   <g transform="translate(60 84)">
     <rect width="1500" height="250" fill="#fff" stroke="#172435" stroke-width="1.5"/>
-    <rect class="part" x="5" y="5" width="306" height="206" fill="#faebd2"/>
-    <rect class="finish" x="8" y="8" width="300" height="200"/>
-  <text x="158.0" y="114.0" class="center">4.1 · стол</text>
-    <rect class="part" x="316" y="5" width="298" height="206" fill="#dfedfa"/>
-    <rect class="finish" x="319" y="8" width="292" height="200"/>
-  <text x="465.0" y="114.0" class="center">22 · суппорт X</text>
-    <rect class="part" x="619" y="5" width="246" height="186" fill="#dcefe5"/>
-    <rect class="finish" x="622" y="8" width="240" height="180"/>
-  <text x="742.0" y="104.0" class="center">26 · плита Z</text>
-    <rect class="part" x="870" y="5" width="126" height="116" fill="#e9e3f6"/>
-    <rect class="finish" x="873" y="8" width="120" height="110"/>
-    <text x="933" y="69" class="center">28 · кольцо</text>
-    <rect class="part" x="1001" y="5" width="126" height="116" fill="#e9e3f6"/>
-    <rect class="finish" x="1004" y="8" width="120" height="110"/>
-    <text x="1064" y="69" class="center">28 · кольцо</text>
-    <rect class="part" x="1132" y="5" width="126" height="116" fill="#e9e3f6"/>
-    <rect class="finish" x="1135" y="8" width="120" height="110"/>
-    <text x="1195" y="69" class="center">28 · кольцо</text>
-    <rect class="part" x="870" y="126" width="126" height="116" fill="#e9e3f6"/>
-    <rect class="finish" x="873" y="129" width="120" height="110"/>
-    <text x="933" y="190" class="center">28 · кольцо</text>
-    <rect class="part" x="1001" y="126" width="126" height="116" fill="#e9e3f6"/>
-    <rect class="finish" x="1004" y="129" width="120" height="110"/>
-    <text x="1064" y="190" class="center">28 · кольцо</text>
-    <rect class="part" x="1132" y="126" width="126" height="116" fill="#e9e3f6"/>
-    <rect class="finish" x="1135" y="129" width="120" height="110"/>
-    <text x="1195" y="190" class="center">28 · кольцо</text>
+    <rect class="part" x="5" y="5" width="304" height="204" fill="#faebd2"/>
+    <rect class="finish" x="7" y="7" width="300" height="200"/>
+    <text x="157" y="103" class="center">4.1 · стол</text>
+    <text x="157" y="128" class="center">304 × 204</text>
+    <rect class="part" x="312" y="5" width="296" height="204" fill="#dfedfa"/>
+    <rect class="finish" x="314" y="7" width="292" height="200"/>
+    <text x="460" y="103" class="center">22 · суппорт X</text>
+    <text x="460" y="128" class="center">296 × 204</text>
+    <rect class="part" x="611" y="5" width="244" height="184" fill="#dcefe5"/>
+    <rect class="finish" x="613" y="7" width="240" height="180"/>
+    <text x="733" y="93" class="center">26 · плита Z</text>
+    <text x="733" y="118" class="center">244 × 184</text>
+    <rect class="part" x="858" y="5" width="124" height="114" fill="#e9e3f6"/>
+    <rect class="finish" x="860" y="7" width="120" height="110"/>
+    <text x="920" y="57" class="center">28 · кольцо</text>
+    <text x="920" y="81" class="center small">124 × 114</text>
+    <rect class="part" x="985" y="5" width="124" height="114" fill="#e9e3f6"/>
+    <rect class="finish" x="987" y="7" width="120" height="110"/>
+    <text x="1047" y="57" class="center">28 · кольцо</text>
+    <text x="1047" y="81" class="center small">124 × 114</text>
+    <rect class="part" x="1112" y="5" width="124" height="114" fill="#e9e3f6"/>
+    <rect class="finish" x="1114" y="7" width="120" height="110"/>
+    <text x="1174" y="57" class="center">28 · кольцо</text>
+    <text x="1174" y="81" class="center small">124 × 114</text>
+    <rect class="part" x="858" y="122" width="124" height="114" fill="#e9e3f6"/>
+    <rect class="finish" x="860" y="124" width="120" height="110"/>
+    <text x="920" y="174" class="center">28 · кольцо</text>
+    <text x="920" y="198" class="center small">124 × 114</text>
+    <rect class="part" x="985" y="122" width="124" height="114" fill="#e9e3f6"/>
+    <rect class="finish" x="987" y="124" width="120" height="110"/>
+    <text x="1047" y="174" class="center">28 · кольцо</text>
+    <text x="1047" y="198" class="center small">124 × 114</text>
+    <rect class="part" x="1112" y="122" width="124" height="114" fill="#e9e3f6"/>
+    <rect class="finish" x="1114" y="124" width="120" height="110"/>
+    <text x="1174" y="174" class="center">28 · кольцо</text>
+    <text x="1174" y="198" class="center small">124 × 114</text>
+    <path class="cut" d="M 3.5 3.5 H 1237.5 M 3.5 3.5 V 210.5 H 609.5 M 310.5 3.5 V 210.5 M 609.5 3.5 V 210.5 M 609.5 190.5 H 856.5 M 856.5 3.5 V 237.5 H 1237.5 V 3.5 M 856.5 120.5 H 1237.5 M 983.5 3.5 V 237.5 M 1110.5 3.5 V 237.5"/>
     <text x="1380" y="131" class="center">Остаток полосы</text>
     <path class="dimension" d="M 0 253 V 274 M 1500 253 V 274 M 0 270 H 1500 M -3 273 l 6 -6 M 1497 273 l 6 -6 M -3 0 H -26 M -3 250 H -26 M -20 0 V 250 M -23 3 l 6 -6 M -23 253 l 6 -6"/>
     <text x="750" y="290" class="center">1500</text>
     <text class="center" transform="translate(-26 125) rotate(-90)">250</text>
   </g>
   <text x="60" y="401">Габариты заготовок после резки: поперёк листа × вдоль листа × толщина.</text>
-  <text x="60" y="423">Пунктир — чистовой контур. Припуск 3 мм на кромку включён; зазор между заготовками 5 мм под пропил.</text>
-  <text x="60" y="448" class="small">4.1 · стол: 306 × 206 × 20, 1 шт., X = 5</text>
-  <text x="526" y="448" class="small">22 · суппорт X: 298 × 206 × 20, 1 шт., X = 316</text>
-  <text x="992" y="448" class="small">26 · плита Z: 246 × 186 × 20, 1 шт., X = 619</text>
-  <text x="60" y="469" class="small">28 · кольцо: 126 × 116 × 20, 6 шт. X = 870, 1001, 1132 в обоих рядах; Y = 5 и 126.</text>
-  <text x="60" y="490" class="small">X и Y — координаты левого верхнего угла заготовки от угла полосы. Для поз. 4.1, 22 и 26: Y = 5.</text>
-  <text x="60" y="512" class="small">Поз. 4.1, 22, 26: фрезеровать обе плоскости до 18 ±0,1 мм. Кольца поз. 28 оставить 20 мм.</text>
-  <text x="60" y="532" class="small">Поз. 22 и 26 развёрнуты. Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно.</text>
-  <text x="60" y="552" class="small">В каждом хомуте Ø80 H7 расточить пакетом из трёх колец.</text>
+  <text x="60" y="425">Пунктир — чистовой контур; красная линия — ось прохода фрезы Ø3. Припуск включён в размер заготовок.</text>
+  <text x="60" y="452" class="small">От исходной кромки до чистового контура: 2 мм отступ + 3 мм проход + 2 мм припуск = 7 мм.</text>
+  <text x="60" y="473" class="small">Между чистовыми контурами: 2 мм припуск + 3 мм проход + 2 мм припуск = 7 мм.</text>
+  <text x="60" y="494" class="small">4.1 · стол: 304 × 204 × 20, 1 шт., X = 5</text>
+  <text x="526" y="494" class="small">22 · суппорт X: 296 × 204 × 20, 1 шт., X = 312</text>
+  <text x="992" y="494" class="small">26 · плита Z: 244 × 184 × 20, 1 шт., X = 611</text>
+  <text x="60" y="515" class="small">28 · кольцо: 124 × 114 × 20, 6 шт. X = 858, 985, 1112 в обоих рядах; Y = 5 и 122.</text>
+  <text x="60" y="536" class="small">X и Y — координаты левого верхнего угла заготовки от угла полосы. Для поз. 4.1, 22 и 26: Y = 5.</text>
+  <text x="60" y="558" class="small">Поз. 4.1, 22, 26: фрезеровать обе плоскости до 18 ±0,1 мм. Кольца поз. 28 оставить 20 мм.</text>
+  <text x="60" y="579" class="small">Поз. 22 и 26 развёрнуты. Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно.</text>
+  <text x="60" y="600" class="small">В каждом хомуте Ø80 H7 расточить пакетом из трёх колец.</text>
 </svg>
