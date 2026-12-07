@@ -23,6 +23,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 OUT = Path(__file__).resolve().parent / "чертёж-станка"
+REVISION = "v2.3"
+PLATE_ALLOY = "6082-T651"
 
 # --- Покупные узлы ---
 RAIL_W, RAIL_H, CAR_W, CAR_L, CAR_H = 15, 15, 34, 61.4, 28   # HGR15 / HGH15CA
@@ -51,17 +53,17 @@ GANTRY_PLATE_T = 9         # опорная плита портала (поз. 8
 NUT_BR_H, NUT_BR_T, NUT_BR_SHELF = 106, 19, 8  # кронштейн 16.1: высота, стойка, полка (после фрезеровки)
 X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
-SADDLE_T, SADDLE_W = 20, 200     # ширина 200: каретки Z вне зоны винтов кареток X
+SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
 SADDLE_Z0, SADDLE_Z1 = 240, 532
-ZPLATE_T, ZPLATE_W, ZPLATE_L = 20, 180, 240
+ZPLATE_T, ZPLATE_W, ZPLATE_L = 18, 180, 240
 Z_RAIL_L, Z_RAIL_DX = 220, 75   # рельсы Z ±75: винты кареток X не закрыты каретками Z
 CLAMP_SPACER, CLAMP_WALL = 0, 15
 WINDOW_Z0 = 75              # низ окна плиты Z: хвост винта при верхнем положении
 
-TABLE_PLATE_T = 20
+TABLE_PLATE_T = 18
 TABLE_MDF_T = 10
-SPOILBOARD_BLANK_T = 8
-SPOILBOARD_FINISH_T = 7
+SPOILBOARD_BLANK_T = 10
+SPOILBOARD_FINISH_T = 9
 TABLE_TOP = BASE_TOP + TABLE_PLATE_T + TABLE_MDF_T + SPOILBOARD_FINISH_T
 UPRIGHT_D = 80
 UPRIGHT_SHIFT = 30          # стойка смещена назад: балка ближе к центру кареток Y
@@ -237,7 +239,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
     a(cyl(23, "фланец гайки Z", "SHVP", "head", "z", tx, zaxis_y, FLANGE_R, nut_top - FLANGE_T, nut_top))
     clamp_y = zf - CLAMP_SPACER
     axis_y = clamp_y - CLAMP_WALL - SPINDLE_D / 2
-    for cz in (pz0 + 10, pz0 + 120):              # 2 хомута по 3 кольца Al 5083, 20 мм
+    for cz in (pz0 + 10, pz0 + 120):              # 2 хомута по 3 кольца Al, 20 мм
         for k in range(3):
             a(P(28, "хомут", "Golova", "head", (tx - 60, tx + 60), (axis_y - SPINDLE_D / 2 - CLAMP_WALL, clamp_y), (cz + 20 * k, cz + 20 * k + 20)))
     a(cyl(29, "шпиндель", "Golova", "head", "z", tx, axis_y, SPINDLE_D / 2, nose, nose + SPINDLE_L))
@@ -567,7 +569,7 @@ BOM = [
     (25, "Каретка HGH15CA, ось Z", "", 4, "шаг 80"),
     (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, "Al"),
     (27, "Рельс HGR15, ось Z", f"L={Z_RAIL_L}", 2, ""),
-    (28, "Кольцо хомута шпинделя диам. 80", "120×110×20", 6, "Al 5083"),
+    (28, "Кольцо хомута шпинделя диам. 80", "120×110×20", 6, PLATE_ALLOY),
     (29, "Шпиндель 1,5 кВт, ER11, воздух", "диам. 80", 1, "s VFD 220 V"),
     (30, "Плита угловая передняя", "130×80×6", 2, "сталь"),
     (31, "Плита угловая задняя, моторная", "130×80×6", 2, "сталь"),
@@ -576,7 +578,7 @@ BOM = [
 
 NOTES = [
     "ТЕХНИЧЕСКИЕ УКАЗАНИЯ",
-    "1. Компоновка, спец. v2.2. Базу со столом и портал - см. отд. чертежи.",
+    f"1. Компоновка, спец. {REVISION}. Базу со столом и портал - см. отд. чертежи.",
     "2. Положение на чертеже: инструмент в центре поля, Z внизу.",
     "3. Рабочее поле 300×200, ход Z 60 (механич. предел 78).",
     "4. Параллельность рельсов ≤0,03 мм на длину: только по",
@@ -624,7 +626,7 @@ def draw_frame(msp):
                  ((x1 - 30 * SCALE, by), (x1 - 30 * SCALE, by + h / 2))]:
         msp.add_line(a, b, dxfattribs={"layer": "Ramka"})
     text(msp, "Станок фрезерный настольный, 3 оси", bx + 12, by + h * 0.68, TH * 1.25)
-    text(msp, "Компоновка. Поле 300×200, Z 60. Спец. v2.2", bx + 12, by + h * 0.22, TH)
+    text(msp, f"Компоновка. Поле 300×200, Z 60. Спец. {REVISION}", bx + 12, by + h * 0.22, TH)
     text(msp, "Масштаб", x1 - 56 * SCALE, by + h * 0.3, TH * 0.75)
     text(msp, "1:2,5", x1 - 56 * SCALE, by + h * 0.12, TH)
     text(msp, "Лист А1", x1 - 26 * SCALE, by + h * 0.3, TH * 0.75)
@@ -692,7 +694,8 @@ def main():
     dim_h(msp, sx - BASE_L, sx, sz, sz - 34)
     dim_h(msp, sx - overall_y1, sx + PLATE_T, sz, sz - 66)
     fc = tool_y + TOOL_OFFSET
-    dim_h(msp, sx - fc, sx - tool_y, sz + 320, sz + 645, f"вылет {TOOL_OFFSET:.0f}")
+    offset_label = f"{TOOL_OFFSET:g}".replace(".", ",")
+    dim_h(msp, sx - fc, sx - tool_y, sz + 320, sz + 645, f"вылет {offset_label}")
     dim_v(msp, sz + BASE_TOP, sz + TABLE_TOP, sx, sx + 30)
 
     # --- Позиции ---

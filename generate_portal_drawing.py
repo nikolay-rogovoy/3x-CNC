@@ -31,6 +31,7 @@ K_ASM = 2.5
 FC = g.TABLE_Y0 + g.WORK_Y / 2 + g.TOOL_OFFSET       # центр опорной плиты 8 по Y (инструмент в центре поля)
 SF = -g.BF - g.SADDLE_FRONT                           # лицо суппорта, y относительно FC
 CS = 47.14 / 2                                       # полуквадрат крепления NEMA 23
+Z_MOTOR_MOUNT = g.SADDLE_T / 2
 
 
 # ---------------------- общие примитивы ----------------------
@@ -175,7 +176,8 @@ def draw_assembly(msp):
     dimh(msp, T(-200, 0)[0], T(200, 0)[0], T(0, 80)[1], TY + 80 / k + 8, k, "400 (mezhdu stojkami)")
     dimv(msp, T(0, -80)[1], T(0, 80)[1], T(246, 0)[0], T(246, 0)[0] + 10, k)
     dimv(msp, T(0, -10)[1], T(0, 70)[1], T(246, 0)[0], T(246, 0)[0] + 18, k)
-    dimv(msp, T(0, -ya)[1], T(0, 0)[1], T(-246, 0)[0], T(-246, 0)[0] - 10, k, "%d (vylet)" % ya)
+    dimv(msp, T(0, -ya)[1], T(0, 0)[1], T(-246, 0)[0], T(-246, 0)[0] - 10, k,
+         f"{ya:g}".replace(".", ",") + " (vylet)")
     # --- размеры: вид слева ---
     dimh(msp, L(-60, 0)[0], L(-10, 0)[0], L(0, 370)[1], SY + 640 / k - 12, k)
     dimh(msp, L(-10, 0)[0], L(70, 0)[0], L(0, 370)[1], SY + 640 / k - 12, k)
@@ -184,11 +186,14 @@ def draw_assembly(msp):
     # --- размеры: разрез B-B (пакет кареток) ---
     bf = -g.BF
     B = lambda y, z: S(y, z)
-    dimh(msp, B(bf, 0)[0], B(bf - 34, 0)[0], B(0, 300)[1], BY + 250 / 2 - 8, 2.0)
-    dimh(msp, B(bf - 34, 0)[0], B(bf - 54, 0)[0], B(0, 240)[1], BY + 250 / 2 - 8, 2.0)
-    dimh(msp, B(SF, 0)[0], B(SF - 28, 0)[0], B(0, 240)[1], BY + 250 / 2 - 8, 2.0)
-    dimh(msp, B(SF - 28, 0)[0], B(SF - 48, 0)[0], B(0, 175)[1], BY + 250 / 2 - 8, 2.0)
-    dimh(msp, B(SF - 48, 0)[0], B(-ya, 0)[0], B(0, 175)[1], BY + 250 / 2 - 8, 2.0)
+    saddle_rear = bf - g.SADDLE_REAR
+    z_plate_rear = SF - g.CAR_H
+    z_plate_front = z_plate_rear - g.ZPLATE_T
+    dimh(msp, B(bf, 0)[0], B(saddle_rear, 0)[0], B(0, 300)[1], BY + 250 / 2 - 8, 2.0)
+    dimh(msp, B(saddle_rear, 0)[0], B(SF, 0)[0], B(0, 240)[1], BY + 250 / 2 - 8, 2.0)
+    dimh(msp, B(SF, 0)[0], B(z_plate_rear, 0)[0], B(0, 240)[1], BY + 250 / 2 - 8, 2.0)
+    dimh(msp, B(z_plate_rear, 0)[0], B(z_plate_front, 0)[0], B(0, 175)[1], BY + 250 / 2 - 8, 2.0)
+    dimh(msp, B(z_plate_front, 0)[0], B(-ya, 0)[0], B(0, 175)[1], BY + 250 / 2 - 8, 2.0)
     dimh(msp, B(bf, 0)[0], B(-ya, 0)[0], B(0, 175)[1], BY + 250 / 2 - 16, 2.0)
     dimv(msp, B(0, g.SADDLE_Z0)[1], B(0, g.SADDLE_Z1)[1], B(SF, 0)[0], B(bf + 10, 0)[0] + 12, 2.0)
     dimv(msp, B(0, g.TABLE_TOP)[1], B(0, g.TABLE_TOP + g.STICKOUT)[1], B(-ya, 0)[0], B(-ya, 0)[0] - 30, 2.0)
@@ -241,12 +246,12 @@ ASM_BOM = [
     ("19.4", "Plita motora Z, stal", "70x80x6", 1, "list 3"),
     ("20", "SHVP DFU1605 C7 (os X)", "L~520", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
-    ("22", "Support X, Al lit. 5083", "200x292x20", 1, "list 2"),
+    ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x292x{g.SADDLE_T}", 1, "list 2"),
     ("23", "SHVP DFU1605 C7 (os Z)", "L~205", 1, "pokup."),
     ("25", "Karetka HGH15CA (os Z)", "", 4, "pokup."),
-    ("26", "Plita Z, Al lit. 5083", "180x240x20", 1, "list 2"),
+    ("26", f"Plita Z, Al {g.PLATE_ALLOY}", f"180x240x{g.ZPLATE_T}", 1, "list 2"),
     ("27", "Rels HGR15 (os Z)", "L=220", 2, "pokup., E=20"),
-    ("28", "Kolco homuta shpindelya D80, Al lit. 5083", "120x110x20", 6, "list 3"),
+    ("28", f"Kolco homuta shpindelya D80, Al {g.PLATE_ALLOY}", "120x110x20", 6, "list 3"),
     ("29", "Shpindel 1,5 kVt ER11, D80", "", 1, "pokup."),
     ("K1", "Vint M8x100 DIN 912 + gajka DIN 985 + shajba DIN 9021", "", 4, "stojka - balka"),
     ("K2", "Vint M8x65 DIN 912 + gajka DIN 985", "", 8, "scheki - stojka"),
@@ -262,13 +267,13 @@ ASM_BOM = [
     ("K12", "Vint M6x20 DIN 912", "", 8, "kronshtejny 16.1"),
     ("K13", "Vint M6x35 DIN 912", "", 12, "homuty 28"),
     ("K14", "Vint M6x40 DIN 912", "", 6, "styazhka homutov"),
-    ("K15", "Vint M6x25 DIN 912", "", 8, "kronshtejny 16.2, 16.3"),
+    ("K15", "Vint M6x25 DIN 912", "", 8, "ukorotit do 22"),
 ]
 
 ASM_NOTES = [
     "TEHNICHESKIE TREBOVANIYA",
     "1. Razmery v mm. Polozhenie: instrument v tsentre polya,",
-    "   Z vnizu. Spec. v2.2. Baza so stolom - otd. chertezh.",
+    f"   Z vnizu. Spec. {g.REVISION}. Baza so stolom - otd. chertezh.",
     "2. Poryadok sborki:",
     "  a) scheki 15 privarit k plite 8: snaruzhi sploshnoj shov,",
     "     katet 6, kromka s razdelkoj 30x4; vnutri paza - tolko",
@@ -432,7 +437,7 @@ def sheet2(msp, ox):
 
     # ---- поз. 22: суппорт ----
     d = Det(msp, ox + 400, 32, 2)
-    d.title("Poz. 22  Support X, Al litaya 5083   1 sht.   M 1:2", dv=168)
+    d.title(f"Poz. 22  Support X, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=168)
     d.rect(0, 0, 200, 292)
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]
@@ -456,17 +461,17 @@ def sheet2(msp, ox):
         d.line(u, 292, u, 280, "Nevidimye")
     text(msp, "vid speredi (so storony plity Z)", d.X(0), d.Y(-8), TS)
     hole_table(msp, ox + 515, 160, [
-        ("A", "D4,5, tsek. D8 gl. 8 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
-        ("B", "D4,5, tsek. D8 gl. 8 SZADI", 16, "+-62; +-88", "27; 53; 107; 133"),
+        ("A", "D4,5, tsek. D8 gl. 6 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
+        ("B", "D4,5, tsek. D8 gl. 6 SZADI", 16, "+-62; +-88", "27; 53; 107; 133"),
         ("C", "D6,6, tsek. D11 gl. 6,5 speredi", 4, "+-12", "153; 177"),
         ("D", "M5 gl. 12 speredi (BK12 Z)", 2, "+-23", "244,5"),
-        ("E", "M5 gl. 12 v verhnem tortse", 3, "0; +-25", "po t. 10"),
+        ("E", "M5 gl. 12 v verhnem tortse", 3, "0; +-25", f"po t. {Z_MOTOR_MOUNT:g}"),
     ], "Poz. 22: otverstiya. X - ot osi, Y - ot niza")
     text(msp, "A - karetki X (K5), B - karetki Z (K5), C - kronshtejn 16.2 (K15)", ox + 515, 124, TS)
 
     # ---- поз. 26: плита Z ----
     d = Det(msp, ox + 630, 280, 2)
-    d.title("Poz. 26  Plita Z, Al litaya 5083   1 sht.   M 1:2", dv=146)
+    d.title(f"Poz. 26  Plita Z, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=146)
     poly(d, [(0, 0), (180, 0), (180, 240), (116, 240), (116, 75), (64, 75), (64, 240), (0, 240)])
     E = [(90 + sx * 75, v) for sx in (-1, 1) for v in (30, 90, 150, 210)]
     Fh = [(90 + sx * 50, v) for sx in (-1, 1) for v in (20, 40, 60, 130, 150, 170)]
@@ -497,9 +502,9 @@ def sheet2(msp, ox):
         "TEHNICHESKIE TREBOVANIYA K DETALYAM (LISTY 2, 3)",
         "1. Razmery v mm, D - diametr. Neukazannye predelnye",
         "   otkloneniya +-0,2; koordinaty otverstij +-0,1.",
-        "2. Plity 22, 26: litaya pretsizionnaya 5083 t = 20 +-0,1",
-        "   (ALCA 5 / ALPLAN), ploskosti ne frezerovat; ploskost-",
-        "   nost po postavke, <= 0,05 na detali. Katanuyu ne brat.",
+        f"2. Plity 22, 26: prokat Al {g.PLATE_ALLOY}, t = 20;",
+        "   frezerovat obe ploskosti v 18 +-0,1,",
+        "   ploskostnost kazhdoj storony <= 0,05 na detali.",
         "3. Truba 17: stal 100x50x4, shov truby - na nizhnej",
         "   stenke; tortsy podrezat, perpendikulyarnost 0,1;",
         "   grani pod polosy 5.2 i plity 19 - neploskostnost",
@@ -653,7 +658,7 @@ def sheet3(msp, ox):
     e.vdim(20 - 14.25, 20 + 14.25, 40, 8, "D28,5")
     for v in (20 - 14.25, 20 + 14.25):
         e.line(0, v, 40, v, "Nevidimye")
-    e.leader(32, 8, 14, -14, "4 otv. M6 gl. 12 (K15)")
+    e.leader(32, 8, 14, -14, "4 otv. M6 gl. 12 (K15, L=22)")
     text(msp, "vid na gran k supportu", e.X(0), e.Y(-22), TS)
     for k_, t_ in enumerate((
             "Zagotovka: kvadrat Al 40x40 (AD31T1 / D16T), L 86;",
@@ -696,7 +701,7 @@ def sheet3(msp, ox):
     e.vdim(0, 7, 100, 8)
     e.vdim(7, 23, 100, 8)
     e.vdim(0, 30, 100, 16)
-    e.leader(90, 23, 16, 14, "4 otv. M6 gl. 12 (K15)")
+    e.leader(90, 23, 16, 14, "4 otv. M6 gl. 12 (K15, L=22)")
     text(msp, "vid speredi; 3 otv. M5 sverhu - po flantsu (K11)", e.X(0), e.Y(-10), TS)
 
     # ---- поз. 19.1 ----
@@ -769,8 +774,9 @@ def sheet3(msp, ox):
     for du in (-CS, CS):
         for dv in (-CS, CS):
             d.hole(35 + du, 35 + dv, 5, thread=True, mark=False)
+    mount_y = 60 + Z_MOTOR_MOUNT
     for u in (10, 35, 60):
-        cbore(d, u, 70, 5.5, 10.4, mark=False)
+        cbore(d, u, mount_y, 5.5, 10.4, mark=False)
     d.line(0, 60, 70, 60, "Tonkie")
     d.hdim(0, 70, 80, 18)
     d.hdim(10, 60, 80, 9)
@@ -778,13 +784,13 @@ def sheet3(msp, ox):
     d.vdim(0, 35, 70, 8)
     d.vdim(60, 80, 70, 16)
     d.vdim(0, 80, 70, 24)
-    d.leader(60, 70, 18, -48, "3 otv. D5,5 zenk. (K8)")
+    d.leader(60, mount_y, 18, -48, f"3 otv. D5,5 zenk. (K8), Y = {mount_y:g}")
     text(msp, "D39 H11; 4 otv. M5 (motor)", d.X(0), d.Y(-22), TS)
     text(msp, "tonkaya - gran supporta 22", d.X(0), d.Y(-27), TS)
 
     # ---- поз. 28: хомут ----
     d = Det(msp, ox + 330, 30, 1)
-    d.title("Poz. 28  Kolco homuta shpindelya, Al litaya 5083 t=20   6 sht.   M 1:1", dv=132)
+    d.title(f"Poz. 28  Kolco homuta shpindelya, Al {g.PLATE_ALLOY} t=20   6 sht.   M 1:1", dv=132)
     d.rect(0, 0, 120, 110)
     d.hole(60, 55, 80)
     d.line(59, 95, 59, 110)
@@ -832,11 +838,11 @@ def main():
     y = table(msp, 625, 585, [0, 12, 120, 152, 162, 211], ["Poz.", "Naimenovanie", "Razmer", "Kol.", "Primech."],
               ASM_BOM, rh=5.0)
     notes(msp, 625, y - 6, ASM_NOTES, step=4.1)
-    frame(msp, SHEETS[0], "Portal s osyami X i Z. Sborka", "Spec. v2.2. Detali - listy 2, 3", "1:2,5; 1:2", "1 / 3")
+    frame(msp, SHEETS[0], "Portal s osyami X i Z. Sborka", f"Spec. {g.REVISION}. Detali - listy 2, 3", "1:2,5; 1:2", "1 / 3")
     sheet2(msp, SHEETS[1])
-    frame(msp, SHEETS[1], "Portal. Detali", "Spec. v2.2. Sborka - list 1", "1:2", "2 / 3")
+    frame(msp, SHEETS[1], "Portal. Detali", f"Spec. {g.REVISION}. Sborka - list 1", "1:2", "2 / 3")
     sheet3(msp, SHEETS[2])
-    frame(msp, SHEETS[2], "Portal. Detali", "Spec. v2.2. Sborka - list 1", "1:1", "3 / 3")
+    frame(msp, SHEETS[2], "Portal. Detali", f"Spec. {g.REVISION}. Sborka - list 1", "1:1", "3 / 3")
 
     auditor = doc.audit()
     if auditor.has_errors:

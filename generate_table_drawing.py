@@ -329,7 +329,7 @@ ASM_BOM = [
     ("2.1", "Poperechina perednyaya, profil 40x80", "L=400", 1, "list 2"),
     ("2.2", "Poperechina zadnyaya, profil 40x80", "L=400", 1, "list 2"),
     ("3", "Balka stola, profil 40x80", "L=485", 2, "list 2"),
-    ("4.1", "Plita stola, Al lit. 5083", f"300x200x{g.TABLE_PLATE_T}", 1, "list 2"),
+    ("4.1", f"Plita stola, Al {g.PLATE_ALLOY}", f"300x200x{g.TABLE_PLATE_T}", 1, "list 2"),
     ("4.2", "Osnovanie stola, MDF", f"300x200x{g.TABLE_MDF_T}", 1, "list 2"),
     ("4.3", "Zhertvennyj sloj, MDF", f"300x200x{g.SPOILBOARD_BLANK_T}", 1, f"v {g.SPOILBOARD_FINISH_T}"),
     ("5", "Polosa posadochnaya, stal", "400x30x5,5", 2, "list 2"),
@@ -350,8 +350,8 @@ ASM_BOM = [
     ("K5", "Vint M6x12 DIN 7991 + T-gajka M6", "", 16, "plita 32"),
     ("K6", "Vint M5x12 DIN 7991 + T-gajka M5", "", 16, "polosy"),
     ("K7", "Vint M4x16 DIN 912", "", 14, "relsy"),
-    ("K8", "Vint M6x25 DIN 7991 + T-gajka M6", "", 4, "plita stola"),
-    ("K9", "Vint M6x25 DIN 7991", "", 4, "MDF"),
+    ("K8", "Vint M6x25 DIN 7991 + T-gajka M6", "", 4, "ukorotit do 23"),
+    ("K9", "Vint M6x30 DIN 7991", "", 4, "MDF"),
     ("K10", "Vint M5 DIN 912 pod BK/BF, dlina po mestu", "", 8, "sm. p. 9"),
     ("K11", "Vint M5x10 DIN 912", "", 8, "motory"),
     ("K12", "T-gajka M8 paz 8", "", 4, "opory 24"),
@@ -376,8 +376,8 @@ ASM_NOTES = [
     "  g) plity 32 (K5) s BK12/BF12; vint 9 vyverit:",
     "     parallelnost relsu <= 0,05 v dvuh ploskostyah",
     "     po hodu karetki; motory 13 na plity 31 (K11);",
-    "  h) plita stola 4.1 na balki (K8); MDF 4.2, 4.3",
-    "     (K9); posle sborki stanka frezerovat 4.3",
+    "  h) plita stola 4.1 na balki (K8 ukorotit do 23);",
+    "     MDF 4.2, 4.3 (K9); posle sborki frezerovat 4.3",
     f"     na vysotu {g.TABLE_TOP} (nominalno snyat 1 mm).",
     "3. Rezba M8 v Al: fiksator srednej prochnosti.",
     "4. T-gajki - vstavnye (\"molotok\"): stavyatsya",
@@ -613,7 +613,7 @@ def details(msp, ox):
 
     # ---- поз. 4.1: плита стола, 1:2.5 ----
     d = Det(msp, ox + 45, 52, 2.5)
-    d.title("Poz. 4.1  Plita stola, Al litaya 5083   1 sht.   M 1:2,5", dv=106)
+    d.title(f"Poz. 4.1  Plita stola, Al {g.PLATE_ALLOY}   1 sht.   M 1:2,5", dv=106)
     d.rect(0, 0, 300, 200)
     for i in range(6):
         for j in range(4):
@@ -633,7 +633,7 @@ def details(msp, ox):
     d.vdim(50, 150, 0, -8)
     d.leader(275, 175, 8, 14, "24 otv. M6 skvoz")
     d.leader(274, 50, 30, -12, "4 otv. D6,6, zenk. D13x90 (K8)")
-    text(msp, f"t = {g.TABLE_PLATE_T} +-0,1 po postavke, ne frezerovat", d.X(0), d.Y(-38), TS)
+    text(msp, f"Prokat t = 20; frezerovat obe ploskosti v {g.TABLE_PLATE_T} +-0,1", d.X(0), d.Y(-38), TS)
 
     # ---- поз. 4.2, 4.3: МДФ, 1:2.5 ----
     d = Det(msp, ox + 255, 52, 2.5)
@@ -669,8 +669,8 @@ def details(msp, ox):
         "   bez shlifovki. 32: t = 5,8...6,0, shlif.",
         "   parno. Neploskostnost <= 0,05;",
         "   kromki pritupit.",
-        "4. Plita 4.1: litaya pretsizionnaya Al 5083 (ALCA 5 /",
-        "   ALPLAN), ploskosti ne frezerovat; rezba M6 skvoznaya.",
+        f"4. Plita 4.1: prokat Al {g.PLATE_ALLOY}, t = 20.",
+        "   Posle frezerovki ploskostnost <= 0,05; M6 skvoz.",
         "5. Pazy profilej - uslovno.",
     ], step=4.4)
 
@@ -689,10 +689,10 @@ def main():
     y = table(msp, 625, 585, [0, 12, 120, 152, 162, 211], ["Poz.", "Naimenovanie", "Razmer", "Kol.", "Primech."],
               ASM_BOM, rh=5.6)
     notes(msp, 625, y - 7, ASM_NOTES, step=4.3)
-    frame(msp, 0, "Baza so stolom. Sborochnyj chertezh", "Spec. v2.2. Detali - list 2", "1:2,5; 1:1", "1 / 2")
+    frame(msp, 0, "Baza so stolom. Sborochnyj chertezh", f"Spec. {g.REVISION}. Detali - list 2", "1:2,5; 1:1", "1 / 2")
 
     details(msp, SHEET2_DX)
-    frame(msp, SHEET2_DX, "Baza so stolom. Detali", "Spec. v2.2. Sborka - list 1", "1:2; 1:1", "2 / 2")
+    frame(msp, SHEET2_DX, "Baza so stolom. Detali", f"Spec. {g.REVISION}. Sborka - list 1", "1:2; 1:1", "2 / 2")
 
     auditor = doc.audit()
     if auditor.has_errors:

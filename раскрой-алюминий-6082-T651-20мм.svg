@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="145.2mm" viewBox="0 0 1620 560">
-  <title>Раскрой: алюминий 5083, 20 мм, 1500 × 250 мм</title>
+  <title>Раскрой v2.3: алюминий 6082-T651, 20 мм, 1500 × 250 мм</title>
   <style>
     text { font-family: sans-serif; font-size: 19px; fill: #172435; }
     .title { font-size: 28px; font-weight: bold; }
@@ -9,7 +9,7 @@
     .center { text-anchor: middle; }
     .small { font-size: 15px; }
   </style>
-  <text x="60" y="37" class="title">Раскрой: алюминий 5083, 20 мм · полоса 1500 × 250 мм</text>
+  <text x="60" y="37" class="title">Раскрой v2.3: алюминий 6082-T651, 20 мм · полоса 1500 × 250 мм</text>
   <text x="60" y="63">К покупке: 0,25 пог. м при ширине 1500 мм · размеры в мм</text>
   <g transform="translate(60 84)">
     <rect width="1500" height="250" fill="#fff" stroke="#172435" stroke-width="1.5"/>
@@ -52,7 +52,7 @@
   <text x="992" y="448" class="small">26 · плита Z: 246 × 186 × 20, 1 шт., X = 619</text>
   <text x="60" y="469" class="small">28 · кольцо: 126 × 116 × 20, 6 шт. X = 870, 1001, 1132 в обоих рядах; Y = 5 и 126.</text>
   <text x="60" y="490" class="small">X и Y — координаты левого верхнего угла заготовки от угла полосы. Для поз. 4.1, 22 и 26: Y = 5.</text>
-  <text x="60" y="512" class="small">Литая прецизионная 5083, фрезерованная с двух сторон. Заводские плоскости сохранить.</text>
+  <text x="60" y="512" class="small">Поз. 4.1, 22, 26: фрезеровать обе плоскости до 18 ±0,1 мм. Кольца поз. 28 оставить 20 мм.</text>
   <text x="60" y="532" class="small">Поз. 22 и 26 развёрнуты. Вырез 52 × 165, R3 на поз. 26 фрезеровать отдельно.</text>
   <text x="60" y="552" class="small">В каждом хомуте Ø80 H7 расточить пакетом из трёх колец.</text>
 </svg>
