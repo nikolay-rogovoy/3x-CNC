@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="99.8mm" viewBox="0 0 1620 385">
-  <title>Раскрой: алюминий, 10 мм, 1500 × 100 мм</title>
+  <title>Раскрой: Д16Т, 10 мм, 1500 × 100 мм</title>
   <style>
     text { font-family: sans-serif; font-size: 19px; fill: #172435; }
     .title { font-size: 28px; font-weight: bold; }
@@ -9,7 +9,7 @@
     .center { text-anchor: middle; }
     .small { font-size: 15px; }
   </style>
-  <text x="60" y="37" class="title">Раскрой: алюминий, 10 мм · полоса 1500 × 100 мм</text>
+  <text x="60" y="37" class="title">Раскрой: Д16Т, 10 мм · полоса 1500 × 100 мм</text>
   <text x="60" y="63" class="">К покупке: 0,10 пог. м при ширине 1500 мм · размеры в мм</text>
   <g transform="translate(60 84)">
     <rect width="1500" height="100" fill="#fff" stroke="#172435" stroke-width="1.5"/>
@@ -22,7 +22,10 @@
     <rect class="part" x="148" y="5" width="91" height="66" fill="#e9e3f6"/>
     <rect class="finish" x="151" y="8" width="85" height="60"/>
   <text x="193.5" y="44.0" class="center">19.3</text>
-  <text x="872.0" y="56.0" class="center">Остаток полосы</text>
+    <rect class="part" x="244" y="5" width="76" height="86" fill="#dfedfa"/>
+    <rect class="finish" x="247" y="8" width="70" height="80"/>
+    <text x="282" y="55" class="center">19.4</text>
+  <text x="910" y="56" class="center">Остаток полосы</text>
     <path class="dimension" d="M 0 103 V 124 M 1500 103 V 124 M 0 120 H 1500 M -3 123 l 6 -6 M 1497 123 l 6 -6 M -3 0 H -26 M -3 100 H -26 M -20 0 V 100 M -23 3 l 6 -6 M -23 103 l 6 -6"/>
   <text x="750" y="140" class="center">1500</text>
     <text class="center" transform="translate(-26 50.0) rotate(-90)">100</text>
@@ -32,6 +35,6 @@
   <text x="60" y="298" class="small">19.1 · BK12 X: 87 × 66 × 10, 1 шт., X = 5</text>
   <text x="526" y="298" class="small">19.2 · BF12 X: 46 × 66 × 10, 1 шт., X = 97</text>
   <text x="992" y="298" class="small">19.3 · мотор X: 91 × 66 × 10, 1 шт., X = 148</text>
-  <text x="60" y="319" class="small">X от левого края полосы. Верхняя кромка каждой заготовки: Y = 5 мм.</text>
-  <text x="60" y="343" class="small">Монтажные плиты оси X. Марка сплава чертежом не задана; прецизионная 5083 не требуется.</text>
+  <text x="60" y="319" class="small">19.4 · мотор Z: 76 × 86 × 10, 1 шт., X = 244</text>
+  <text x="60" y="343" class="small">X от левого края полосы. Верхняя кромка каждой заготовки: Y = 5 мм.</text>
 </svg>

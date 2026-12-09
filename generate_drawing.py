@@ -55,6 +55,9 @@ X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
 SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
 SADDLE_Z0, SADDLE_Z1 = 240, 532
+Z_MOTOR_PLATE_T = 10        # поз. 19.4, Д16Т
+Z_MOTOR_Z0 = SADDLE_Z1 + Z_MOTOR_PLATE_T
+MACHINE_HEIGHT = Z_MOTOR_Z0 + MOTOR_L
 ZPLATE_T, ZPLATE_W, ZPLATE_L = 18, 180, 240
 Z_RAIL_L, Z_RAIL_DX = 220, 75   # рельсы Z ±75: винты кареток X не закрыты каретками Z
 CLAMP_SPACER, CLAMP_WALL = 0, 15
@@ -69,6 +72,7 @@ UPRIGHT_D = 80
 UPRIGHT_SHIFT = 30          # стойка смещена назад: балка ближе к центру кареток Y
 Z_CAR_C = 320               # центр пакета кареток Z
 BK_Z0 = 472                 # низ BK12 оси Z, над верхним положением плиты
+Z_COUPLING = (BK_Z0 + BK_L + 4, BK_Z0 + BK_L + 34)
 Y_AXIS_X = 169              # ось винта Y: BK/BF стоят на плите 6 мм на внутренней грани лонжерона
 Y_AXIS_Z = 47
 BEAM_X0, BEAM_X1 = 104, 144 # балки стола (ось ±124)
@@ -218,9 +222,9 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
     zaxis_y = sf - BKF_CH
     a(P(10, "BK12 Z", "Uzly", "saddle", (tx - 30, tx + 30), (sf - BKF_H, sf), (BK_Z0, BK_Z0 + BK_L)))
     a(cyl(23, "винт Z", "SHVP", "saddle", "z", tx, zaxis_y, SCREW_R, Z_LOW + 38 + ZPLATE_L - NUT_L, BK_Z0 + BK_L + 15))
-    a(cyl(12, "муфта Z", "Privod", "saddle", "z", tx, zaxis_y, 12.5, BK_Z0 + BK_L + 4, BK_Z0 + BK_L + 34))
-    a(P(19.4, "плита мотора Z", "Uzly", "saddle", (tx - 35, tx + 35), (sf - 60, sf + 20), (SADDLE_Z1, SADDLE_Z1 + 6)))
-    a(P(13, "мотор Z", "Privod", "saddle", (tx - MOTOR / 2, tx + MOTOR / 2), (zaxis_y - MOTOR / 2, zaxis_y + MOTOR / 2), (SADDLE_Z1 + 6, SADDLE_Z1 + 6 + MOTOR_L)))
+    a(cyl(12, "муфта Z", "Privod", "saddle", "z", tx, zaxis_y, 12.5, *Z_COUPLING))
+    a(P(19.4, "плита мотора Z", "Uzly", "saddle", (tx - 35, tx + 35), (sf - 60, sf + 20), (SADDLE_Z1, Z_MOTOR_Z0)))
+    a(P(13, "мотор Z", "Privod", "saddle", (tx - MOTOR / 2, tx + MOTOR / 2), (zaxis_y - MOTOR / 2, zaxis_y + MOTOR / 2), (Z_MOTOR_Z0, MACHINE_HEIGHT)))
     zc = Z_CAR_C
     for sx, dz in itertools.product((-1, 1), (-40, 40)):
         a(P(25, "каретка Z", "Uzly", "saddle", (tx + sx * Z_RAIL_DX - CAR_W / 2, tx + sx * Z_RAIL_DX + CAR_W / 2), (sf - CAR_H + 4, sf), (zc + dz - CAR_L / 2, zc + dz + CAR_L / 2)))
@@ -684,7 +688,7 @@ def main():
     dim_h(msp, fx - BEAM_LEN / 2, fx + BEAM_LEN / 2, fz + BEAM_Z0 + BEAM_H, fz + 645, f"балка {BEAM_LEN}, рельс {X_RAIL_L}")
     dim_h(msp, fx - 246, fx + overall_x1, fz, fz - 40)
     dim_h(msp, fx - RAIL_X, fx + RAIL_X, fz, fz - 16)
-    dim_v(msp, fz, fz + SADDLE_Z1 + 6 + MOTOR_L, fx - 246, fx - 300)
+    dim_v(msp, fz, fz + MACHINE_HEIGHT, fx - 246, fx - 300)
     dim_v(msp, fz, fz + TABLE_TOP, fx - 246, fx - 268)
     dim_v(msp, fz + BEAM_Z0, fz + BEAM_Z0 + BEAM_H, fx + 240, fx + 425)
     # Ход Z
@@ -739,7 +743,7 @@ def main():
     fig.savefig(OUT.with_suffix(".pdf"))
     print(f"Столкновений нет. Запас хода рельсов: X {strokes[0]:.1f}, Y {strokes[1]:.1f}, Z {strokes[2]:.1f} мм")
     print(f"Вылет инструмента от центра плиты gantry: {TOOL_OFFSET:.1f} мм")
-    print(f"Габарит: X {246 + overall_x1}, Y {overall_y1 + PLATE_T}, Z {SADDLE_Z1 + 6 + MOTOR_L}")
+    print(f"Габарит: X {246 + overall_x1}, Y {overall_y1 + PLATE_T}, Z {MACHINE_HEIGHT}")
 
 
 if __name__ == "__main__":

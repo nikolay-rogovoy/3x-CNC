@@ -170,7 +170,7 @@ def draw_assembly(msp):
     dimv(msp, F(0, 0)[1], F(0, 370)[1], F(-246, 0)[0], F(-246, 0)[0] - 24, k)
     zx = g.BEAM_Z0 + g.BEAM_H + 10 + g.BKF_CH
     dimv(msp, F(0, 370)[1], F(0, zx)[1], F(286 + g.MOTOR_L, 0)[0], F(286 + g.MOTOR_L, 0)[0] + 8, k)
-    dimv(msp, F(0, 0)[1], F(0, g.SADDLE_Z1 + 6 + g.MOTOR_L)[1], F(-246, 0)[0], F(-246, 0)[0] - 32, k)
+    dimv(msp, F(0, 0)[1], F(0, g.MACHINE_HEIGHT)[1], F(-246, 0)[0], F(-246, 0)[0] - 32, k)
     dimh(msp, F(-g.Z_RAIL_DX, 0)[0], F(g.Z_RAIL_DX, 0)[0], F(0, 200)[1], FY + 105 / k - 2, k, "150 (osi relsov Z)")
     # --- размеры: вид сверху ---
     dimh(msp, T(-200, 0)[0], T(200, 0)[0], T(0, 80)[1], TY + 80 / k + 8, k, "400 (mezhdu stojkami)")
@@ -240,10 +240,10 @@ ASM_BOM = [
     ("16.3", "Kronshtejn gajki Z, Al", "100x26x30", 1, "list 3"),
     ("17", "Balka X, truba stal 100x50x4", "L=480", 1, "list 2"),
     ("18", "Rels HGR15 (os X)", "L=480", 2, "pokup., E=30"),
-    ("19.1", "Plita BK12 X, Al", "81x60x10", 1, "list 3"),
-    ("19.2", "Plita BF12 X, Al", "40x60x10", 1, "list 3"),
-    ("19.3", "Plita motora X, Al", "60x85x10", 1, "list 3"),
-    ("19.4", "Plita motora Z, stal", "70x80x6", 1, "list 3"),
+    ("19.1", "Plita BK12 X, D16T", "81x60x10", 1, "list 3"),
+    ("19.2", "Plita BF12 X, D16T", "40x60x10", 1, "list 3"),
+    ("19.3", "Plita motora X, D16T", "60x85x10", 1, "list 3"),
+    ("19.4", "Plita motora Z, D16T", f"70x80x{g.Z_MOTOR_PLATE_T}", 1, "list 3"),
     ("20", "SHVP DFU1605 C7 (os X)", "L~520", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
     ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x292x{g.SADDLE_T}", 1, "list 2"),
@@ -260,7 +260,7 @@ ASM_BOM = [
     ("K5", "Vint M4x16 DIN 912", "", 32, "karetki X, Z"),
     ("K6", "Vint M4x16 DIN 912", "", 24, "relsy X, Z"),
     ("K7", "Vint M5x12 DIN 7991", "", 18, "polosy 5.2"),
-    ("K8", "Vint M5x16 DIN 7991", "", 11, "plity 19.1 - 19.4"),
+    ("K8", "Vint M5x16 / M5x20 DIN 7991", "", "8/3", "19.1-19.3 / 19.4"),
     ("K9", "Vint M5 DIN 912, dlina po mestu", "", 6, "BK12/BF12"),
     ("K10", "Vint M5x16 / M5x12 DIN 912", "", "4/4", "motory X / Z"),
     ("K11", "Vint M5x16 DIN 912", "", 15, "flantsy gaek"),
@@ -303,6 +303,8 @@ ASM_NOTES = [
     "3. Rezba v Al: fiksator srednej prochnosti.",
     "4. Razmery kupnyh (BK/BF, flanets DFU1605, motor,",
     "   shpindel) sverit do sverlovki.",
+    "5. U motora Z proverit zahvat vala muftoj po ee pasportu;",
+    f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
 ]
 
 
@@ -706,7 +708,7 @@ def sheet3(msp, ox):
 
     # ---- поз. 19.1 ----
     d = Det(msp, ox + 215, 205, 1)
-    d.title("Poz. 19.1  Plita BK12 X, Al 10   1 sht.   M 1:1", dv=88)
+    d.title("Poz. 19.1  Plita BK12 X, D16T 10   1 sht.   M 1:1", dv=88)
     d.rect(0, 0, 81, 60)
     for v in (7, 53):
         d.hole(32.5, v, 5, thread=True)
@@ -729,7 +731,7 @@ def sheet3(msp, ox):
 
     # ---- поз. 19.2 ----
     d = Det(msp, ox + 360, 205, 1)
-    d.title("Poz. 19.2  Plita BF12 X, Al 10   1 sht.", dv=88)
+    d.title("Poz. 19.2  Plita BF12 X, D16T 10   1 sht.", dv=88)
     d.rect(0, 0, 40, 60)
     for v in (7, 53):
         d.hole(10, v, 5, thread=True)
@@ -748,7 +750,7 @@ def sheet3(msp, ox):
 
     # ---- поз. 19.3 ----
     d = Det(msp, ox + 470, 175, 1)
-    d.title("Poz. 19.3  Plita motora X, Al 10   1 sht.  (D39 H11 - poyasok motora D38,1)", dv=112)
+    d.title("Poz. 19.3  Plita motora X, D16T 10   1 sht.", dv=112)
     d.rect(0, 0, 60, 85)
     d.hole(30, 50, 39)
     for du in (-CS, CS):
@@ -765,10 +767,11 @@ def sheet3(msp, ox):
     d.vdim(0, 85, 60, 24)
     d.leader(30 + CS, 50 - CS, 30, -20, "4 otv. M5 skvoz (motor)")
     d.leader(38, 20, 30, -26, "2 otv. D5,5, zenk. so st. motora (K8)")
+    text(msp, "D39 H11 - poyasok motora D38,1", d.X(0), d.Y(-24), TS)
 
     # ---- поз. 19.4 ----
     d = Det(msp, ox + 610, 175, 1)
-    d.title("Poz. 19.4  Plita motora Z, stal 6   1 sht.", dv=107)
+    d.title(f"Poz. 19.4  Plita motora Z, D16T {g.Z_MOTOR_PLATE_T}   1 sht.", dv=107)
     d.rect(0, 0, 70, 80)
     d.hole(35, 35, 39)
     for du in (-CS, CS):
@@ -784,7 +787,7 @@ def sheet3(msp, ox):
     d.vdim(0, 35, 70, 8)
     d.vdim(60, 80, 70, 16)
     d.vdim(0, 80, 70, 24)
-    d.leader(60, mount_y, 18, -48, f"3 otv. D5,5 zenk. (K8), Y = {mount_y:g}")
+    d.leader(60, mount_y, 18, -48, f"3 otv. D5,5 zenk. K8 M5x20, Y = {mount_y:g}")
     text(msp, "D39 H11; 4 otv. M5 (motor)", d.X(0), d.Y(-22), TS)
     text(msp, "tonkaya - gran supporta 22", d.X(0), d.Y(-27), TS)
 
