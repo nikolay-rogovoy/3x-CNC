@@ -162,14 +162,14 @@ def draw_assembly(msp):
     T = lambda x, y: (TX + x / k, TY + y / k)
     L = lambda y, z: (SX - y / k, SY + z / k)
     # --- размеры: вид спереди ---
-    dimh(msp, F(-246, 0)[0], F(286 + g.MOTOR_L, 0)[0], F(0, 129)[1], FY - 14, k)
+    dimh(msp, F(-246, 0)[0], F(290 + g.MOTOR_L, 0)[0], F(0, 129)[1], FY - 14, k)
     dimh(msp, F(-220, 0)[0], F(220, 0)[0], F(0, 116)[1], FY - 7, k, "440 (osi relsov Y)")
     dimh(msp, F(-240, 0)[0], F(240, 0)[0], F(0, 370)[1], FY + 640 / k - 12, k)
     dimv(msp, F(0, 0)[1], F(0, 129)[1], F(-246, 0)[0], F(-246, 0)[0] - 8, k)
     dimv(msp, F(0, 0)[1], F(0, 270)[1], F(-246, 0)[0], F(-246, 0)[0] - 16, k)
     dimv(msp, F(0, 0)[1], F(0, 370)[1], F(-246, 0)[0], F(-246, 0)[0] - 24, k)
     zx = g.BEAM_Z0 + g.BEAM_H + 10 + g.BKF_CH
-    dimv(msp, F(0, 370)[1], F(0, zx)[1], F(286 + g.MOTOR_L, 0)[0], F(286 + g.MOTOR_L, 0)[0] + 8, k)
+    dimv(msp, F(0, 370)[1], F(0, zx)[1], F(290 + g.MOTOR_L, 0)[0], F(290 + g.MOTOR_L, 0)[0] + 8, k)
     dimv(msp, F(0, 0)[1], F(0, g.MACHINE_HEIGHT)[1], F(-246, 0)[0], F(-246, 0)[0] - 32, k)
     dimh(msp, F(-g.Z_RAIL_DX, 0)[0], F(g.Z_RAIL_DX, 0)[0], F(0, 200)[1], FY + 105 / k - 2, k, "150 (osi relsov Z)")
     # --- размеры: вид сверху ---
@@ -240,14 +240,14 @@ ASM_BOM = [
     ("16.3", "Kronshtejn gajki Z, Al", "100x26x30", 1, "list 3"),
     ("17", "Balka X, truba stal 100x50x4", "L=480", 1, "list 2"),
     ("18", "Rels HGR15 (os X)", "L=480", 2, "pokup., E=30"),
-    ("19.1", "Plita BK12 X, D16T", "81x60x10", 1, "list 3"),
+    ("19.1", "Plita BK12 X, D16T", "85x60x10", 1, "list 3"),
     ("19.2", "Plita BF12 X, D16T", "40x60x10", 1, "list 3"),
     ("19.3", "Plita motora X, D16T", "60x85x10", 1, "list 3"),
     ("19.4", "Plita motora Z, D16T", f"70x80x{g.Z_MOTOR_PLATE_T}", 1, "list 3"),
     ("20", "SHVP DFU1605 C7 (os X)", "L~520", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
-    ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x292x{g.SADDLE_T}", 1, "list 2"),
-    ("23", "SHVP DFU1605 C7 (os Z)", "L~205", 1, "pokup."),
+    ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x{g.SADDLE_Z1 - g.SADDLE_Z0:g}x{g.SADDLE_T}", 1, "list 2"),
+    ("23", "SHVP DFU1605 C7 (os Z)", "L~215", 1, "pokup."),
     ("25", "Karetka HGH15CA (os Z)", "", 4, "pokup."),
     ("26", f"Plita Z, Al {g.PLATE_ALLOY}", f"180x240x{g.ZPLATE_T}", 1, "list 2"),
     ("27", "Rels HGR15 (os Z)", "L=220", 2, "pokup., E=20"),
@@ -440,7 +440,8 @@ def sheet2(msp, ox):
     # ---- поз. 22: суппорт ----
     d = Det(msp, ox + 400, 32, 2)
     d.title(f"Poz. 22  Support X, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=168)
-    d.rect(0, 0, 200, 292)
+    H22 = g.SADDLE_Z1 - g.SADDLE_Z0       # 297
+    d.rect(0, 0, 200, H22)
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]
     C = [(100 + sx * 12, v) for sx in (-1, 1) for v in (153, 177)]
@@ -454,13 +455,13 @@ def sheet2(msp, ox):
         cbore(d, u, v, 6.6, 11, mark=False)
     for u, v in D:
         d.hole(u, v, 5, thread=True, mark=False)
-    d.line(100, -5, 100, 297, "Osevye")
+    d.line(100, -5, 100, H22 + 5, "Osevye")
     for n, (u, v) in (("A", A[3]), ("B", B_[7]), ("C", C[3]), ("D", D[1])):
         text(msp, n, d.X(u) + 2.5, d.Y(v) + 1.5, TS)
-    d.hdim(0, 200, 292, 8)
-    d.vdim(0, 292, 200, 8)
+    d.hdim(0, 200, H22, 8)
+    d.vdim(0, H22, 200, 8)
     for u in (75, 100, 125):
-        d.line(u, 292, u, 280, "Nevidimye")
+        d.line(u, H22, u, H22 - 12, "Nevidimye")
     text(msp, "vid speredi (so storony plity Z)", d.X(0), d.Y(-8), TS)
     hole_table(msp, ox + 515, 160, [
         ("A", "D4,5, tsek. D8 gl. 6 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
@@ -709,24 +710,24 @@ def sheet3(msp, ox):
     # ---- поз. 19.1 ----
     d = Det(msp, ox + 215, 205, 1)
     d.title("Poz. 19.1  Plita BK12 X, D16T 10   1 sht.   M 1:1", dv=88)
-    d.rect(0, 0, 81, 60)
+    d.rect(0, 0, 85, 60)
     for v in (7, 53):
         d.hole(32.5, v, 5, thread=True)
     for u, v in ((10, 15), (10, 45), (32.5, 30)):
         cbore(d, u, v, 5.5, 10.4, mark=False)
     for v in (22, 38):
-        hbore(d, 69, 81, v, 4.2)
-    d.hdim(0, 81, 60, 18)
+        hbore(d, 73, 85, v, 4.2)
+    d.hdim(0, 85, 60, 18)
     d.hdim(0, 10, 60, 9)
     d.hdim(0, 32.5, 0, -9)
     d.vdim(0, 7, 0, -8)
     d.vdim(7, 53, 0, -8)
-    d.vdim(15, 45, 81, 8)
-    d.vdim(22, 38, 81, 16)
-    d.vdim(0, 60, 81, 24)
+    d.vdim(15, 45, 85, 8)
+    d.vdim(22, 38, 85, 16)
+    d.vdim(0, 60, 85, 24)
     d.leader(32.5, 53, 30, 18, "2 otv. M5 skvoz (BK12)")
     d.leader(10, 15, -6, -22, "3 otv. D5,5 zenk. D10,4 (K7)")
-    d.leader(75, 22, 10, -26, "2 otv. M5 gl. 12 v tortse (19.3)")
+    d.leader(79, 22, 10, -26, "2 otv. M5 gl. 12 v tortse (19.3)")
     text(msp, "BK12 os - po u = 32,5; levyj kraj - k tsentru", d.X(0), d.Y(-32), TS)
 
     # ---- поз. 19.2 ----

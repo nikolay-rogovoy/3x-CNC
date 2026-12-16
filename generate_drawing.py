@@ -54,7 +54,7 @@ NUT_BR_H, NUT_BR_T, NUT_BR_SHELF = 106, 19, 8  # кронштейн 16.1: выс
 X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
 SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
-SADDLE_Z0, SADDLE_Z1 = 240, 532
+SADDLE_Z0, SADDLE_Z1 = 240, 537
 Z_MOTOR_PLATE_T = 10        # поз. 19.4, Д16Т
 Z_MOTOR_Z0 = SADDLE_Z1 + Z_MOTOR_PLATE_T
 MACHINE_HEIGHT = Z_MOTOR_Z0 + MOTOR_L
@@ -72,7 +72,7 @@ UPRIGHT_D = 80
 UPRIGHT_SHIFT = 30          # стойка смещена назад: балка ближе к центру кареток Y
 Z_CAR_C = 320               # центр пакета кареток Z
 BK_Z0 = 472                 # низ BK12 оси Z, над верхним положением плиты
-Z_COUPLING = (BK_Z0 + BK_L + 4, BK_Z0 + BK_L + 34)
+Z_COUPLING = (BK_Z0 + BK_L + 13, BK_Z0 + BK_L + 43)
 Y_AXIS_X = 169              # ось винта Y: BK/BF стоят на плите 6 мм на внутренней грани лонжерона
 Y_AXIS_Z = 47
 BEAM_X0, BEAM_X1 = 104, 144 # балки стола (ось ±124)
@@ -203,13 +203,13 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
     top = BEAM_Z0 + BEAM_H
     x_axis_z = top + 10 + BKF_CH
     a(P(19.2, "плита BF X", "Uzly", "gantry", (-240, -200), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
-    a(P(19.1, "плита BK X", "Uzly", "gantry", (195, 276), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
+    a(P(19.1, "плита BK X", "Uzly", "gantry", (195, 280), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
     a(P(11, "BF12 X", "Uzly", "gantry", (-240, -220), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
     a(P(10, "BK12 X", "Uzly", "gantry", (215, 240), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
     a(cyl(20, "винт X", "SHVP", "gantry", "x", x_axis_y, x_axis_z, SCREW_R, -250, 270))
-    a(cyl(12, "муфта X", "Privod", "gantry", "x", x_axis_y, x_axis_z, 12.5, 250, 280))
-    a(P(19.3, "плита мотора X", "Uzly", "gantry", (276, 286), (x_axis_y - 30, x_axis_y + 30), (top - 15, top + 70)))
-    a(P(13, "мотор X", "Privod", "gantry", (286, 286 + MOTOR_L), (x_axis_y - MOTOR / 2, x_axis_y + MOTOR / 2), (x_axis_z - MOTOR / 2, x_axis_z + MOTOR / 2)))
+    a(cyl(12, "муфта X", "Privod", "gantry", "x", x_axis_y, x_axis_z, 12.5, 253, 283))
+    a(P(19.3, "плита мотора X", "Uzly", "gantry", (280, 290), (x_axis_y - 30, x_axis_y + 30), (top - 15, top + 70)))
+    a(P(13, "мотор X", "Privod", "gantry", (290, 290 + MOTOR_L), (x_axis_y - MOTOR / 2, x_axis_y + MOTOR / 2), (x_axis_z - MOTOR / 2, x_axis_z + MOTOR / 2)))
     # ---------- Суппорт X ----------
     sr = bf - SADDLE_REAR               # тыл суппорта
     sf = sr - SADDLE_T                  # лицо суппорта
@@ -221,7 +221,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
     a(cyl(20, "гайка X", "SHVP", "saddle", "x", x_axis_y, x_axis_z, NUT_R, tx - NUT_L / 2, tx + NUT_L / 2))
     zaxis_y = sf - BKF_CH
     a(P(10, "BK12 Z", "Uzly", "saddle", (tx - 30, tx + 30), (sf - BKF_H, sf), (BK_Z0, BK_Z0 + BK_L)))
-    a(cyl(23, "винт Z", "SHVP", "saddle", "z", tx, zaxis_y, SCREW_R, Z_LOW + 38 + ZPLATE_L - NUT_L, BK_Z0 + BK_L + 15))
+    a(cyl(23, "винт Z", "SHVP", "saddle", "z", tx, zaxis_y, SCREW_R, Z_LOW + 38 + ZPLATE_L - NUT_L, BK_Z0 + BK_L + 28))
     a(cyl(12, "муфта Z", "Privod", "saddle", "z", tx, zaxis_y, 12.5, *Z_COUPLING))
     a(P(19.4, "плита мотора Z", "Uzly", "saddle", (tx - 35, tx + 35), (sf - 60, sf + 20), (SADDLE_Z1, Z_MOTOR_Z0)))
     a(P(13, "мотор Z", "Privod", "saddle", (tx - MOTOR / 2, tx + MOTOR / 2), (zaxis_y - MOTOR / 2, zaxis_y + MOTOR / 2), (Z_MOTOR_Z0, MACHINE_HEIGHT)))
@@ -568,7 +568,7 @@ BOM = [
     (20, "ШВП DFU1605 C7, ось X", "L≈520", 1, "преднатяг"),
     (21, "Каретка HGH15CA, ось X", "", 4, "шаг 80"),
     (22, "Суппорт X", f"{SADDLE_W}×{SADDLE_Z1 - SADDLE_Z0}×{SADDLE_T}", 1, "Al"),
-    (23, "ШВП DFU1605 C7, ось Z", "L≈205", 1, "без BF12"),
+    (23, "ШВП DFU1605 C7, ось Z", "L≈215", 1, "без BF12"),
     (24, "Опора регулируемая", "диам. 30", 4, ""),
     (25, "Каретка HGH15CA, ось Z", "", 4, "шаг 80"),
     (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, "Al"),
@@ -675,7 +675,7 @@ def main():
                 msp.add_circle((tx + hx, ty + hy), 3.2, dxfattribs={"layer": "Stol"})
 
     # --- Размеры: вид сверху ---
-    overall_x1 = 286 + MOTOR_L
+    overall_x1 = 290 + MOTOR_L
     overall_y1 = MOTOR_Y0 + MOTOR_L
     dim_h(msp, tx - 240, tx + 240, ty - PLATE_T, ty - 28)
     dim_h(msp, tx - WORK_X / 2, tx + WORK_X / 2, ty + TABLE_Y0, ty - 56, "300 (поле X)")

@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Чертёж валов ШВП 1605 C7 под опоры BK12/BF12 (DXF для LibreCAD, A1, M 1:1).
+
+Три исполнения:
+  Y (поз. 9)  L1* = 395 мм, 2 шт.;
+  X (поз. 20) L1* = 520 мм, 1 шт.;
+  Z (поз. 23) L1* = 215 мм, 1 шт.
+
+Обработка концов принята по стандартному чертежу BK12-BF12 для ШВП 1605:
+  BK12 (привод/муфта): D10h9(0/-0.036) x15; M12x1 x13; D12h8(0/-0.027) x42;
+  BF12 (свободный):    D10h8(0/-0.022) x8; D9.5(-0.058), канавка b=1.2(+0.06);
+                       общая длина конца 12.
+  L = L1* - 82 (тело D16 с шагом 5).
+
+Запуск: ~/.venvs/cad/bin/python generate_screw_drawing.py
+"""
+from pathlib import Path
+import ezdxf
+from ezdxf.enums import TextEntityAlignment
+from ezdxf.addons.drawing import Frontend, RenderContext
+from ezdxf.addons.drawing.config import BackgroundPolicy, ColorPolicy, Configuration
+from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+
+OUT = Path(__file__).resolve().parent / "чертёж-швп"
+
+W, H = 841.0, 594.0          # лист A1, мм
+TH = 3.5                     # основной текст
+TS = 2.5                     # мелкий текст
+DIMTXT = 2.8
+
+SHAFTS = [
+    # (имя, позиция, L1*, кол-во, есть ли конец BF12)
+    ("Y", "9", 395.0, 2, True),
+    ("X", "20", 520.0, 1, True),
+    ("Z", "23", 215.0, 1, False),   # ось Z: только BK12, винт консольный
+]
+
+TRANSLIT = dict(zip("абвгдезиклмнопрстуфхцыэ",
+                    "abvgdeziklmnoprstufhcye"))
+TRANSLIT.update({
+    "ё": "e", "ж": "zh", "й": "j", "ч": "ch", "ш": "sh", "щ": "sch",
+    "ъ": "", "ь": "", "ю": "yu", "я": "ya",
+})
+SYMBOLS = {
+    "×": "x", "≈": "~", "≤": "<=", "≥": ">=", "±": "+-", "·": "*",
+    "–": "-", "—": "-", "Ø": "D", "⌀": "D", "°": "deg", "№": "No",
+}
+
+
+def lat(s):
+    """Все надписи — латиницей и только в ASCII (как в остальных чертежах)."""
+    out = []
+    for i, ch in enumerate(str(s)):
+        low = ch.lower()
+        if low in TRANSLIT:
+            t = TRANSLIT[low]
+            if ch != low:
+                nxt = i + 1 < len(s) and s[i + 1].islower()
+                t = t.capitalize() if nxt else t.upper()
+            out.append(t)
+        else:
+            out.append(SYMBOLS.get(ch, ch))
+    return "".join(out)
+
+
+def setup_doc():
+    doc = ezdxf.new("R2013", setup=True)
+    doc.header["$INSUNITS"] = 4
+    doc.header["$MEASUREMENT"] = 1
+    doc.header["$LTSCALE"] = 2.5
+    doc.styles.add("CHERT", font="arial.ttf")
+    for name, color, lt in [
+        ("Kontur", 7, "CONTINUOUS"),
+        ("Tonkie", 8, "CONTINUOUS"),
+        ("Osevye", 8, "CENTER"),
+        ("Razmery", 8, "CONTINUOUS"),
+        ("Tekst", 7, "CONTINUOUS"),
+        ("Ramka", 7, "CONTINUOUS"),
+    ]:
+        doc.layers.add(name, color=color, linetype=lt)
+
+    ds = doc.dimstyles.new("T1")
+    ds.dxf.dimtxt = DIMTXT
+    ds.dxf.dimasz = 2.0
+    ds.dxf.dimexo = 1.0
+    ds.dxf.dimexe = 1.8
+    ds.dxf.dimgap = 1.0
+    ds.dxf.dimtad = 1
+    ds.dxf.dimtxsty = "CHERT"
+    ds.dxf.dimdec = 0
+    ds.dxf.dimlfac = 1.0
+    ds.dxf.dimtzin = 0
+    # LibreCAD берёт часть размерных переменных из заголовка чертежа.
+    for k, v in dict(dimtxt=DIMTXT, dimasz=2.0, dimexo=1.0, dimexe=1.8,
+                     dimgap=1.0, dimtad=1).items():
+        doc.header["$" + k.upper()] = v
+        for dstyle in doc.dimstyles:
+            dstyle.dxf.set(k, v)
+    return doc
+
+
+def text(msp, s, x, y, h=TS, layer="Tekst", align="LEFT"):
+    t = msp.add_text(lat(s), dxfattribs={"layer": layer, "height": h, "style": "CHERT"})
+    t.set_placement((x, y), align=TextEntityAlignment[align])
+    return t
+
+
+def line(msp, p0, p1, layer="Kontur"):
+    return msp.add_line(p0, p1, dxfattribs={"layer": layer})
+
+
+def polyline(msp, pts, layer="Kontur"):
+    return msp.add_lwpolyline(pts, dxfattribs={"layer": layer})
+
+
+def dimh(msp, xa, xb, ya, yb, base_y, label=None):
+    d = msp.add_linear_dim(
+        base=(xa, base_y), p1=(xa, ya), p2=(xb, yb),
+        dimstyle="T1", text=lat(label) if label else "<>",
+        dxfattribs={"layer": "Razmery"},
+    )
+    d.render()
+
+
+def callout(msp, x, y, tx, ty, s, h=2.9):
+    msp.add_line((x, y), (tx, ty), dxfattribs={"layer": "Razmery"})
+    text(msp, s, tx, ty + 0.8, h, layer="Tekst")
+
+
+def draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=True):
+    """Один вал ШВП 1605, вид сбоку, ось вдоль X."""
+    lbody = L1 - (82.0 if has_bf else 70.0)
+    xe = x0 + L1
+
+    def X(u):
+        return x0 + u
+
+    # Наружный контур сверху и снизу.
+    r_top = [
+        (0.0, 4.0), (1.0, 5.0),                 # фаска и хвостовик D10
+        (15.0, 5.0), (15.0, 6.0),               # уступ под M12
+        (70.0, 6.0), (70.0, 8.0),               # шейка D12 -> тело D16
+    ]
+    if has_bf:
+        r_top += [
+            (L1 - 12.0, 8.0), (L1 - 12.0, 5.0), # плечо перед BF12, D10
+            (L1 - 4.0, 5.0), (L1 - 4.0, 4.75),  # канавка D9,5
+            (L1 - 2.8, 4.75),
+            (L1 - 0.75, 4.75), (L1, 4.0),       # фаска торца BF12
+        ]
+        end_r = 4.0
+    else:
+        # Z: свободный конец без опоры BF12 — только фаска 1x45.
+        r_top += [(L1 - 1.0, 8.0), (L1, 7.0)]
+        end_r = 7.0
+    top = [(X(u), cy + r) for u, r in r_top]
+    bot = [(X(u), cy - r) for u, r in r_top]
+    polyline(msp, top, "Kontur")
+    polyline(msp, bot, "Kontur")
+    line(msp, (X(0), cy + 4), (X(0), cy - 4), "Kontur")
+    line(msp, (X(L1), cy + end_r), (X(L1), cy - end_r), "Kontur")
+
+    # Резьба M12x1 (упрощённо: тонкие линии впадин + линия сбега).
+    for s in (-1, 1):
+        line(msp, (X(15.2), cy + s * 5.32), (X(27.8), cy + s * 5.32), "Tonkie")
+    line(msp, (X(28), cy - 6), (X(28), cy + 6), "Tonkie")
+
+    # Винтовая дорожка D16, шаг 5: условный зигзаг в теле винта.
+    body_end = L1 - (12.0 if has_bf else 1.0)
+    for sign in (1, -1):
+        pts = []
+        u = 70.0
+        even = True
+        while u < body_end - 0.01:
+            r = 7.0 if even else 8.0
+            pts.append((X(u), cy + sign * r))
+            even = not even
+            u += 2.5
+        pts.append((X(body_end), cy + sign * 7.0))
+        polyline(msp, pts, "Tonkie")
+
+    # Осевая.
+    msp.add_line((X(-8), cy), (X(L1 + 8), cy),
+                 dxfattribs={"layer": "Osevye", "linetype": "CENTER"})
+
+    # Заголовок строки.
+    text(msp, f"Вал {name} (поз. {pos}): L1*={L1:g}; L={lbody:g}; {qty} шт.",
+         x0, cy + 39, h=4.0)
+
+    # Выноски диаметров и резьбы: одинаковые для всех валов.
+    callout(msp, X(7), cy + 5, X(2), cy + 11.5, "D10h9(0/-0,036) x15")
+    callout(msp, X(21), cy + 6, X(18), cy + 20.5, "M12x1-6g x13")
+    callout(msp, X(49), cy + 6, X(45), cy + 11.5, "D12h8(0/-0,027) x42")
+    callout(msp, X(104), cy + 8, X(100), cy + 20.5, "D16*, P=5")
+    if has_bf:
+        callout(msp, X(L1 - 2), cy + 4, X(L1 + 4), cy + 10.5,
+                "BF12: D10h8(0/-0,022) x8", h=2.7)
+        text(msp, "D9,5(-0,058), b=1,2(+0,06); L=12",
+             X(L1 + 4), cy + 5.0, h=2.7)
+    else:
+        callout(msp, X(L1 - 0.5), cy + 8, X(L1 + 4), cy + 10.5,
+                "свободный конец: торец, фаска 1x45;", h=2.7)
+        text(msp, "обработка под BF12 не требуется",
+             X(L1 + 4), cy + 5.0, h=2.7)
+
+    # Цепочка размеров по длине.
+    chain_y = cy - 25.0
+    dimh(msp, X(0), X(15), cy - 5, cy - 5, chain_y, "15")
+    dimh(msp, X(15), X(28), cy - 6, cy - 6, chain_y, "13")
+    dimh(msp, X(28), X(70), cy - 6, cy - 6, chain_y, "42")
+    dimh(msp, X(70), X(body_end), cy - 8, cy - 8, chain_y, f"L={lbody:g}")
+    if has_bf:
+        dimh(msp, X(body_end), X(L1), cy - 5, cy - 4.75, chain_y, "12")
+    dimh(msp, X(0), X(L1), cy - 4, cy - 4, cy - 41.0, f"L1*={L1:g}")
+
+
+def draw_frame(msp):
+    x0, y0, x1, y1 = 20.0, 5.0, W - 5.0, H - 5.0
+    for a, b in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)),
+                 ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:
+        line(msp, a, b, "Ramka")
+
+    # Основная надпись (упрощённая), правый нижний угол.
+    w, h = 185.0, 40.0
+    bx, by = x1 - w, y0
+    for a, b in [
+        ((bx, by), (bx, by + h)), ((bx, by + h), (x1, by + h)),
+        ((bx, by + h / 2), (x1, by + h / 2)),
+        ((x1 - 60, by), (x1 - 60, by + h / 2)),
+        ((x1 - 30, by), (x1 - 30, by + h / 2)),
+    ]:
+        line(msp, a, b, "Ramka")
+    text(msp, "Валы ШВП 1605 C7 (BK12/BF12)", bx + 5, by + h * 0.67, h=4.0)
+    text(msp, "L1* 395 (2), 520 (1), 215 (1); гайка DFU1605 C7",
+         bx + 5, by + h * 0.2, h=2.8)
+    text(msp, "Масштаб", x1 - 57, by + h * 0.31, h=2.5)
+    text(msp, "1:1", x1 - 57, by + h * 0.09, h=3.2)
+    text(msp, "Лист", x1 - 27, by + h * 0.31, h=2.5)
+    text(msp, "1 из 1", x1 - 27, by + h * 0.09, h=3.2)
+
+
+def draw_table(msp, x0, ytop, title):
+    cols = [0.0, 50.0, 88.0, 120.0, 160.0]
+    rows = [
+        ("Вал", "L1*, мм", "L, мм", "Кол-во"),
+        ("Y (поз. 9)", "395", "313", "2"),
+        ("X (поз. 20)", "520", "438", "1"),
+        ("Z (поз. 23)", "215", "145", "1*"),
+    ]
+    rh = 9.0
+    text(msp, title, x0, ytop + 13.0, h=3.5)
+    n = len(rows) + 1
+    y0 = ytop - n * rh
+    for i in range(n + 1):
+        y = ytop - i * rh
+        line(msp, (x0, y), (x0 + cols[-1], y), "Ramka")
+    for c in cols:
+        line(msp, (x0 + c, ytop), (x0 + c, y0), "Ramka")
+    for r, row in enumerate(rows):
+        for c, s in zip(cols, row):
+            text(msp, s, x0 + c + 1.5, ytop - (r + 1) * rh + 2.8, h=2.8)
+    return y0
+
+
+def draw_notes(msp):
+    lines = [
+        "ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ:",
+        "1. Размеры в мм. Материал: прокат ШВП 1605, C7, D16, шаг 5. Изготовить 4 винта по данному чертежу.",
+        "2. Валы Y и X: концы BK12 + BF12 (размеры смотри на валу Y). Вал Z*: только BK12, второй конец свободный (без BF12).",
+        "3. Конец BK12 (привод/муфта): D10h9(0/-0,036) x15; M12x1 x13; D12h8(0/-0,027) x42.",
+        "4. Конец BF12 (свободный, Y и X): D10h8(0/-0,022) x8; D9,5(-0,058), канавка b=1,2(+0,06) под стопорное кольцо; длина конца 12.",
+        "5. L = L1* - 82 для Y и X (313 / 438); для Z L = L1* - 70 = 145 (свободный конец без обработки). Допуск на L1* ±0,5 мм.",
+        "6. Фаски 1x45° на концах; острые кромки притупить; центровые отверстия по торцам. У вала Z ход ограничить, чтобы гайка не сходила с винта.",
+        "7. Биение посадочных шеек и хвостовика D10 относительно оси винта — не более 0,02 мм.",
+        "8. При токарной обработке не зажимать за рабочую резьбу; защищать дорожки качения от повреждений.",
+        "9. Гайка: DFU1605 C7, двойная, L=100, D=28 — 4 шт.; окончательная подгонка после установки опор.",
+        "10. Размеры концов и гайки сверить с паспортами опор BK12/BF12 и гайки DFU1605 до запуска в производство.",
+    ]
+    x = 32.0
+    y = 186.0
+    for i, s in enumerate(lines):
+        text(msp, s, x, y, h=3.4 if i == 0 else 2.55)
+        y -= 6.6 if i == 0 else 6.0
+
+
+def main():
+    doc = setup_doc()
+    msp = doc.modelspace()
+    draw_frame(msp)
+
+    # Три вала; шаг строк 120 мм.
+    ys = [515.0, 395.0, 275.0]
+    x0 = 160.0
+    for cy, (name, pos, L1, qty, has_bf) in zip(ys, SHAFTS):
+        draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=has_bf)
+
+    draw_table(msp, 665.0, 555.0, "СПЕЦИФИКАЦИЯ ВАЛОВ")
+    draw_notes(msp)
+
+    auditor = doc.audit()
+    if auditor.has_errors:
+        raise SystemExit(f"Ошибки DXF: {auditor.errors}")
+    doc.saveas(OUT.with_suffix(".dxf"), encoding="utf-8")
+
+    cfg = Configuration(background_policy=BackgroundPolicy.WHITE,
+                        color_policy=ColorPolicy.COLOR,
+                        min_lineweight=0.15, lineweight_scaling=1.0)
+    with PdfPages(OUT.with_suffix(".pdf")) as pdf:
+        fig = plt.figure(figsize=(W / 25.4, H / 25.4))
+        ax = fig.add_axes([0, 0, 1, 1])
+        Frontend(RenderContext(doc), MatplotlibBackend(ax, adjust_figure=False),
+                 config=cfg).draw_layout(msp)
+        ax.set_xlim(0, W)
+        ax.set_ylim(0, H)
+        pdf.savefig(fig)
+        plt.close(fig)
+    print("OK:", OUT.with_suffix(".dxf").name, OUT.with_suffix(".pdf").name)
+
+
+if __name__ == "__main__":
+    main()
