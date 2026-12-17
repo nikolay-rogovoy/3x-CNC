@@ -306,10 +306,10 @@ ASM_NOTES = [
     "   shpindel) sverit do sverlovki.",
     "5. U motora Z proverit zahvat vala muftoj po ee pasportu;",
     f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
-    "6. BK12 X ot ustupa vala: opora 30, stopornaya gajka 12.",
+    "6. BK12 X/Z ot ustupa vala: opora 30, stopornaya gajka 12.",
     "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
     "   Zazory X s golovkami K11: 3 do BF12, 23 do korpusa BK12.",
-    f"   Z: osevoe perekrytie {g.Z_SLEEVE_OVERLAP:g} mm po modeli.",
+    f"   Z pri hode {g.WORK_Z}: perekrytie flantsa {g.Z_BK_OVERLAP:g} mm bez krepezha.",
 ]
 
 
@@ -451,7 +451,7 @@ def sheet2(msp, ox):
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]
     bracket_center = g.X_NUT_FACE - 20
     C = [(100 + bracket_center + sx * 12, v) for sx in (-1, 1) for v in (153, 177)]
-    D = [(100 + sx * 23, 244.5) for sx in (-1, 1)]
+    D = [(100 + sx * 23, g.Z_BK_MOUNT) for sx in (-1, 1)]
     for u, v in A:
         cbore(d, u, v, 4.5, 8, mark=False)
     for u, v in B_:
@@ -473,7 +473,7 @@ def sheet2(msp, ox):
         ("A", "D4,5, tsek. D8 gl. 6 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
         ("B", "D4,5, tsek. D8 gl. 6 SZADI", 16, "+-62; +-88", "27; 53; 107; 133"),
         ("C", "D6,6, tsek. D11 gl. 6,5 speredi", 4, "-9; +15", "153; 177"),
-        ("D", "M5 gl. 12 speredi (BK12 Z)", 2, "+-23", "244,5"),
+        ("D", "M5 gl. 12 speredi (BK12 Z)", 2, "+-23", f"{g.Z_BK_MOUNT:g}".replace(".", ",")),
         ("E", "M5 gl. 12 v verhnem tortse", 3, "0; +-25", f"po t. {Z_MOTOR_MOUNT:g}"),
     ], "Poz. 22: otverstiya. X - ot osi, Y - ot niza")
     text(msp, "A - karetki X (K5), B - karetki Z (K5), C - kronshtejn 16.2 (K15)", ox + 515, 124, TS)
