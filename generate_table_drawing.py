@@ -389,7 +389,7 @@ ASM_NOTES = [
     "   (<= 6 mm rezby), inache upretsya v profil.",
     "8. BK12 Y ot ustupa vala: opora 30, stopornaya gajka 12.",
     "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
-    "   Zazory s golovkami: 6,5 do BF12, 19,5 do korpusa BK12.",
+    "   Zazory s golovkami: 4,5 do BF12, 21,5 do korpusa BK12.",
 ]
 
 

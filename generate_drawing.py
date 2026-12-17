@@ -36,8 +36,10 @@ BK_BODY, BK_LOCKNUT = 30, 12             # единый контур опоры 
 BF_BEARING_W, BF_END = 8, 12
 XY_NUT_L, K11_HEAD_H = 100, 5  # DFU1605-4 и головка M5 DIN 912
 MOTOR, MOTOR_L = 57, 76                   # NEMA 23, корпус 76 мм, 1,9 Н·м
-SPINDLE_D, SPINDLE_L = 80, 240            # 1,5 кВт, ER11; длина с запасом — сверить с покупным
-STICKOUT = 35                             # вылет инструмента от торца шпинделя
+SPINDLE_D, SPINDLE_L = 80, 238            # GDF80-24Z/1.5, без выступа заднего разъёма
+SPINDLE_SEAT_START, SPINDLE_SEAT_L = 28.5, 171.5
+ER11_PROJECTION, TOOL_PROJECTION = 13, 22  # условно: гайка от торца вала, фреза от гайки
+STICKOUT = ER11_PROJECTION + TOOL_PROJECTION
 
 # --- Главные параметры ---
 WORK_X, WORK_Y, WORK_Z = 300, 200, 60
@@ -76,7 +78,10 @@ Z_MOTOR_Z0 = SADDLE_Z1 + Z_MOTOR_PLATE_T
 MACHINE_HEIGHT = Z_MOTOR_Z0 + MOTOR_L
 ZPLATE_T, ZPLATE_W, ZPLATE_L = 18, 180, 240
 Z_RAIL_L, Z_RAIL_DX = 220, 75   # рельсы Z ±75: винты кареток X не закрыты каретками Z
-CLAMP_SPACER, CLAMP_WALL = 0, 15
+YD80_W, YD80_D, YD80_L = 136, 105, 120
+YD80_RADIUS, YD80_FOOT_T, YD80_AXIS = 52, 15, YD80_D - 52
+YD80_Z0, YD80_HOLE_X = 40, 59
+YD80_HOLE_ROWS = (47.5, 82.5, 117.5, 152.5)  # номинально, сверить на держателе
 WINDOW_Z0 = 75              # низ окна плиты Z: хвост винта при верхнем положении
 
 TABLE_PLATE_T = 18
@@ -112,7 +117,7 @@ Y_BR_MOUNT_ROWS = (16, 60) # от передней кромки плиты 8
 BF = UPRIGHT_D / 2 + BEAM_D - UPRIGHT_SHIFT      # центр плиты -> передняя грань балки
 SADDLE_REAR = STRIP + CAR_H                      # передняя грань балки -> тыл суппорта
 SADDLE_FRONT = SADDLE_REAR + SADDLE_T            # передняя грань балки -> лицо суппорта
-TOOL_FROM_SADDLE = CAR_H + ZPLATE_T + CLAMP_SPACER + CLAMP_WALL + SPINDLE_D / 2
+TOOL_FROM_SADDLE = CAR_H + ZPLATE_T + YD80_AXIS
 TOOL_OFFSET = BF + SADDLE_FRONT + TOOL_FROM_SADDLE
 Z_LOW = TABLE_TOP           # кончик инструмента на столе
 Z_NUT_TOP = Z_LOW + 38 + ZPLATE_L
@@ -296,14 +301,22 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
     a(cyl(23, "гайка Z", "SHVP", "head", "z", tx, zaxis_y, NUT_R, nut_top - NUT_L, nut_top))
     a(P(16, "кронштейн гайки Z", "Uzly", "head", (tx - 50, tx + 50), (zr, sf - 2), (nut_top - 40, nut_top - 10)))
     a(cyl(23, "фланец гайки Z", "SHVP", "head", "z", tx, zaxis_y, FLANGE_R, nut_top - FLANGE_T, nut_top))
-    clamp_y = zf - CLAMP_SPACER
-    axis_y = clamp_y - CLAMP_WALL - SPINDLE_D / 2
-    for cz in (pz0 + 10, pz0 + 120):              # 2 хомута по 3 кольца Al, 20 мм
-        for k in range(3):
-            a(P(28, "хомут", "Golova", "head", (tx - 60, tx + 60), (axis_y - SPINDLE_D / 2 - CLAMP_WALL, clamp_y), (cz + 20 * k, cz + 20 * k + 20)))
-    a(cyl(29, "шпиндель", "Golova", "head", "z", tx, axis_y, SPINDLE_D / 2, nose, nose + SPINDLE_L))
-    a(cyl(29, "гайка цанги", "Golova", "head", "z", tx, axis_y, 12, nose - 13, nose))
-    a(cyl(29, "инструмент", "Golova", "head", "z", tx, axis_y, 2, z, nose - 13))
+    axis_y = zf - YD80_AXIS
+    clamp_z0 = pz0 + YD80_Z0
+    clamp_z1 = clamp_z0 + YD80_L
+    a(P(28, "держатель YD80", "Golova", "head", (tx - YD80_RADIUS, tx + YD80_RADIUS),
+        (axis_y - YD80_RADIUS, zf), (clamp_z0 + 20, clamp_z1)))
+    for s in (-1, 1):
+        a(P(28, "лапа YD80", "Golova", "head", tuple(sorted((tx + s * YD80_RADIUS, tx + s * YD80_W / 2))),
+            (zf - YD80_FOOT_T, zf), (clamp_z0, clamp_z1)))
+    a(cyl(29, "шпиндель", "Golova", "head", "z", tx, axis_y, SPINDLE_D / 2,
+          nose + SPINDLE_SEAT_START, nose + SPINDLE_L))
+    a(cyl(29, "передняя ступень шпинделя Ø67", "Golova", "head", "z", tx, axis_y, 33.5,
+          nose + 23, nose + SPINDLE_SEAT_START))
+    a(cyl(29, "передняя ступень шпинделя Ø33", "Golova", "head", "z", tx, axis_y, 16.5, nose + 20, nose + 23))
+    a(cyl(29, "носок шпинделя", "Golova", "head", "z", tx, axis_y, 7.5, nose, nose + 20))
+    a(cyl(29, "гайка цанги", "Golova", "head", "z", tx, axis_y, 12, nose - ER11_PROJECTION, nose))
+    a(cyl(29, "инструмент", "Golova", "head", "z", tx, axis_y, 2, z, nose - ER11_PROJECTION))
     if fasteners:
         bc_y = bf + BEAM_D                       # тыл балки = перед стойки
         for s in (-1, 1):
@@ -348,11 +361,16 @@ def xy_clearances():
 def check_collisions():
     """Проверка крайних положений X/Y и диапазона Z до известного упора."""
     (x_left, x_right), (y_front, y_rear) = xy_clearances()
-    assert x_left > 2 and x_right > 9 and min(y_front, y_rear) > 5, "Недостаточный осевой зазор гаек X/Y"
+    y_front_reserve, y_rear_reserve = 3, 5
+    holder_from_nose = 38 + YD80_Z0 - STICKOUT
+    assert SPINDLE_SEAT_START <= holder_from_nose
+    assert holder_from_nose + YD80_L <= SPINDLE_SEAT_START + SPINDLE_SEAT_L
+    assert x_left > 2 and x_right > 9 and y_front > y_front_reserve and y_rear > y_rear_reserve, \
+        "Недостаточный осевой зазор гаек X/Y"
     problems = set()
     positions = itertools.product(
         (-WORK_X / 2 - 2, WORK_X / 2 + 9),
-        (TABLE_Y0 - 5, TABLE_Y0 + WORK_Y + 5),
+        (TABLE_Y0 - y_front_reserve, TABLE_Y0 + WORK_Y + y_rear_reserve),
         # Проектные 60 мм пока пересекают BK12; оставляем 1 мм до
         # осевого габарита головок K11 при проверке остальных корпусов.
         (0, min(WORK_Z, BK_Z0 - Z_NUT_TOP - K11_HEAD_H - 1)),
@@ -376,7 +394,7 @@ def check_collisions():
     assert WORK_X / 2 + 9 + 40 + CAR_L / 2 <= X_RAIL_L / 2, "Каретка X сходит с рельса"
     x_stroke = X_RAIL_L - (80 + CAR_L)
     y_stroke = Y_RAIL_L - (100 + CAR_L)
-    for ty in (TABLE_Y0 - 5, TABLE_Y0 + WORK_Y + 5):
+    for ty in (TABLE_Y0 - y_front_reserve, TABLE_Y0 + WORK_Y + y_rear_reserve):
         fc = ty + TOOL_OFFSET
         assert fc - 50 - CAR_L / 2 >= Y_RAIL_Y0 and fc + 50 + CAR_L / 2 <= Y_RAIL_Y0 + Y_RAIL_L, "Каретка Y сходит с рельса"
     return x_stroke, y_stroke, Z_RAIL_L - (80 + CAR_L)
@@ -643,8 +661,8 @@ BOM = [
     (25, "Каретка HGH15CA, ось Z", "", 4, "шаг 80"),
     (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, "Al"),
     (27, "Рельс HGR15, ось Z", f"L={Z_RAIL_L}", 2, ""),
-    (28, "Кольцо хомута шпинделя диам. 80", "120×110×20", 6, PLATE_ALLOY),
-    (29, "Шпиндель 1,5 кВт, ER11, воздух", "диам. 80", 1, "s VFD 220 V"),
+    (28, "Держатель шпинделя YD80", "136×105×120", 1, "покупной"),
+    (29, "Шпиндель GDF80-24Z/1.5, ER11", "диам. 80", 1, "s VFD 220 V"),
     (30, "Плита угловая передняя", "130×80×6", 2, "сталь"),
     (31, "Плита угловая задняя, моторная", "130×80×6", 2, "сталь"),
     (32, "Плита под BK12/BF12 оси Y", "64×80×6", 4, "сталь, 2+2 зерк."),
@@ -664,7 +682,7 @@ NOTES = [
     "    шпиндель, гайка DFU1605, каретка HGH15CA.",
     "9. BK12 X/Y/Z: опора 30, стопорная гайка 12 мм до муфты.",
     "    Зазоры с головками K11, BF12 / корпус BK12:",
-    "    X 3 / 23; Y 6,5 / 19,5 мм.",
+    "    X 3 / 23; Y 4,5 / 21,5 мм.",
     f"    Z при ходе {WORK_Z}: перекрытие по фланцу {Z_BK_OVERLAP:g} мм без крепежа.",
 ]
 

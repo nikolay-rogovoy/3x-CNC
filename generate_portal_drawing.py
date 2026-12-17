@@ -121,8 +121,8 @@ def draw_assembly(msp):
             hatch_poly(msp, rect(y0, y1, z0, z1), angle=45, scale=0.4)
             msp.query("HATCH").last.paths.add_polyline_path(inner, is_closed=True,
                                                              flags=ezdxf.const.BOUNDARY_PATH_OUTERMOST)
-        elif p.pos == 28:                                # хомут: стенки до и после шпинделя
-            ya = (y0 + y1) / 2 + (y1 - y0) / 2 - g.CLAMP_WALL - g.SPINDLE_D / 2
+        elif p.name == "держатель YD80":                 # стенки по обе стороны Ø80
+            ya = y1 - g.YD80_AXIS
             for a, b in ((y0, ya - g.SPINDLE_D / 2), (ya + g.SPINDLE_D / 2, y1)):
                 hatch_poly(msp, rect(a, b, z0, z1), angle=135, scale=0.4)
         elif p.pos in (22, 26, 19.4):
@@ -197,7 +197,8 @@ def draw_assembly(msp):
     dimh(msp, B(z_plate_front, 0)[0], B(-ya, 0)[0], B(0, 175)[1], BY + 250 / 2 - 8, 2.0)
     dimh(msp, B(bf, 0)[0], B(-ya, 0)[0], B(0, 175)[1], BY + 250 / 2 - 16, 2.0)
     dimv(msp, B(0, g.SADDLE_Z0)[1], B(0, g.SADDLE_Z1)[1], B(SF, 0)[0], B(bf + 10, 0)[0] + 12, 2.0)
-    dimv(msp, B(0, g.TABLE_TOP)[1], B(0, g.TABLE_TOP + g.STICKOUT)[1], B(-ya, 0)[0], B(-ya, 0)[0] - 30, 2.0)
+    dimv(msp, B(0, g.TABLE_TOP)[1], B(0, g.TABLE_TOP + g.STICKOUT)[1], B(-ya, 0)[0], B(-ya, 0)[0] - 30, 2.0,
+         f"{g.STICKOUT} (uslovno)")
     text(msp, "kontsy instrumenta - na urovne stola (Z niz)", B(-ya, 0)[0] - 2, B(0, g.TABLE_TOP)[1] - 6, TS,
          align="CENTER")
 
@@ -207,7 +208,7 @@ def draw_assembly(msp):
                  (22, 70, 500, 150, 560), ("19.1", 230, 375, 260, 470), ("19.3", 281, 430, 330, 470),
                  ("19.2", -220, 375, -240, 440), (10, 228, 395, 245, 520), (11, -230, 395, -275, 470),
                  (20, -150, 405, -200, 450), (13, 330, 405, 340, 520), (29, 0, 330, 120, 345),
-                 (28, -50, 210, -150, 230), (7, -220, 115, -290, 100), (21, -60, 285, -150, 250),
+                 (28, -60, 270, -150, 230), (7, -220, 115, -290, 100), (21, -60, 285, -150, 250),
                  (12, 265, 405, 310, 335), (12, 0, 516, -110, 560)]
     for n, x, z, bx, bz in pos_front:
         balloon(msp, n, *F(x, z), *F(bx, bz))
@@ -252,8 +253,8 @@ ASM_BOM = [
     ("25", "Karetka HGH15CA (os Z)", "", 4, "pokup."),
     ("26", f"Plita Z, Al {g.PLATE_ALLOY}", f"180x240x{g.ZPLATE_T}", 1, "list 2"),
     ("27", "Rels HGR15 (os Z)", "L=220", 2, "pokup., E=20"),
-    ("28", f"Kolco homuta shpindelya D80, Al {g.PLATE_ALLOY}", "120x110x20", 6, "list 3"),
-    ("29", "Shpindel 1,5 kVt ER11, D80", "", 1, "pokup."),
+    ("28", "Derzhatel shpindelya Darxton YD80", "136x105x120", 1, "pokup., list 3"),
+    ("29", "Shpindel GDF80-24Z/1.5, ER11, D80", "L=238", 1, "pokup."),
     ("K1", "Vint M8x100 DIN 912 + gajka DIN 985 + shajba DIN 9021", "", 4, "stojka - balka"),
     ("K2", "Vint M8x65 DIN 912 + gajka DIN 985", "", 8, "scheki - stojka"),
     ("K3", "Vint M8x20 DIN 7984 (nizk. golovka)", "", 2, "plita 8 - stojka"),
@@ -266,8 +267,7 @@ ASM_BOM = [
     ("K10", "Vint M5x16 / M5x12 DIN 912", "", "4/4", "motory X / Z"),
     ("K11", "Vint M5x16 DIN 912", "", 15, "flantsy gaek"),
     ("K12", "Vint M6x20 DIN 912", "", 8, "kronshtejny 16.1"),
-    ("K13", "Vint M6x35 DIN 912", "", 12, "homuty 28"),
-    ("K14", "Vint M6x40 DIN 912", "", 6, "styazhka homutov"),
+    ("K13", "Vint M6 DIN 912, dlina po mestu", "", 8, "YD80"),
     ("K15", "Vint M6x25 DIN 912", "", 8, "ukorotit do 22"),
 ]
 
@@ -293,14 +293,14 @@ ASM_NOTES = [
     "     <= 0,02 po indikatoru s karetki; M4 - 4 N*m;",
     "  f) support 22: SNACHALA karetki Z (K5 s tyla),",
     "     POTOM karetki X (K5 speredi) - inache ne dostat;",
-    "  g) plita Z 26: relsy 27, homuty 28 (po 3 kolca), kronshtejn 16.3;",
+    "  g) plita Z 26: relsy 27, derzhatel YD80 28, kronshtejn 16.3;",
     "     rels Z zavesti v karetki Z sverhu;",
     "  h) BK/BF na plity 19, vint X vyverit: parallelnost",
     "     relsam <= 0,05 v dvuh ploskostyah (folga pod plity);",
     "     kronshtejny gaek 16 zatyagivat POSLEDNIMI, progonyaya",
     "     karetku iz kraya v kraj; to zhe dlya Y i Z;",
     "  i) shpindel: perpendikulyarnost stolu <= 0,05/100",
-    "     v dvuh ploskostyah (folga pod homuty).",
+    "     v dvuh ploskostyah (folga pod YD80).",
     "3. Rezba v Al: fiksator srednej prochnosti.",
     "4. Razmery kupnyh (BK/BF, flanets DFU1605, motor,",
     "   shpindel) sverit do sverlovki.",
@@ -483,7 +483,7 @@ def sheet2(msp, ox):
     d.title(f"Poz. 26  Plita Z, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=146)
     poly(d, [(0, 0), (180, 0), (180, 240), (116, 240), (116, 75), (64, 75), (64, 240), (0, 240)])
     E = [(90 + sx * 75, v) for sx in (-1, 1) for v in (30, 90, 150, 210)]
-    Fh = [(90 + sx * 50, v) for sx in (-1, 1) for v in (20, 40, 60, 130, 150, 170)]
+    Fh = [(90 + sx * g.YD80_HOLE_X, v) for sx in (-1, 1) for v in g.YD80_HOLE_ROWS]
     G = [(90 + sx * 40, v) for sx in (-1, 1) for v in (207, 223)]
     for u, v in E:
         d.hole(u, v, 4, thread=True, mark=False)
@@ -492,20 +492,21 @@ def sheet2(msp, ox):
     for u, v in G:
         cbore(d, u, v, 6.6, 11, mark=False)
     d.line(90, -5, 90, 245, "Osevye")
-    for n, (u, v) in (("E", E[3]), ("F", Fh[11]), ("G", G[3])):
+    for n, (u, v) in (("E", E[3]), ("F", Fh[-1]), ("G", G[3])):
         text(msp, n, d.X(u) + 2.5, d.Y(v) + 1.5, TS)
     d.hdim(0, 180, 240, 8)
     d.hdim(64, 116, 240, 15)
     d.vdim(0, 75, 180, 8)
     d.vdim(0, 240, 180, 16)
-    text(msp, "vid speredi (so storony homutov)", d.X(0), d.Y(-8), TS)
+    text(msp, "vid speredi (so storony YD80)", d.X(0), d.Y(-8), TS)
     text(msp, "okno: R3 v uglah", d.X(0), d.Y(-13), TS)
     hole_table(msp, ox + 630, 255, [
         ("E", "M4 skvoz (relsy Z, K6)", 8, "+-75", "30; 90; 150; 210"),
-        ("F", "M6 skvoz (homuty, K13)", 12, "+-50", "20; 40; 60; 130; 150; 170"),
+        ("F", "M6 skvoz (YD80, K13)", 8, "+-59", "47,5; 82,5; 117,5; 152,5"),
         ("G", "D6,6, tsek. D11 gl. 6,5 speredi", 4, "+-40", "207; 223"),
     ], "Poz. 26: otverstiya. X - ot osi, Y - ot niza")
     text(msp, "G - kronshtejn 16.3 (K15), s tylnoj storony", ox + 630, 231, TS)
+    text(msp, "F: pered sverleniem sverit razmetku po YD80", ox + 630, 226, TS)
 
     notes(msp, ox + 45, 232, [
         "TEHNICHESKIE TREBOVANIYA K DETALYAM (LISTY 2, 3)",
@@ -805,39 +806,25 @@ def sheet3(msp, ox):
     text(msp, "D39 H11; 4 otv. M5 (motor)", d.X(0), d.Y(-22), TS)
     text(msp, "tonkaya - gran supporta 22", d.X(0), d.Y(-27), TS)
 
-    # ---- поз. 28: хомут ----
-    d = Det(msp, ox + 330, 30, 1)
-    d.title(f"Poz. 28  Kolco homuta shpindelya, Al {g.PLATE_ALLOY} t=20   6 sht.   M 1:1", dv=132)
-    d.rect(0, 0, 120, 110)
-    d.hole(60, 55, 80)
-    d.line(59, 95, 59, 110)
-    d.line(61, 95, 61, 110)
-    for u in (10, 110):
-        vbore(d, u, 20, 110, 11)
-        vbore(d, u, 0, 20, 6.6)
-    hbore(d, 0, 50, 102.5, 11)
-    hbore(d, 61, 85, 102.5, 6)
-    d.hdim(0, 120, 110, 16)
-    d.hdim(0, 10, 110, 8)
-    d.hdim(110, 120, 110, 8)
-    d.vdim(0, 55, 120, 8)
-    d.vdim(0, 20, 120, 16)
-    d.vdim(0, 110, 120, 24)
-    d.vdim(102.5, 110, 0, -8)
-    d.leader(60, 15, 46, -20, "D80 H7, razrez 2 do otv.")
-    text(msp, "zad (k plite Z) - vnizu; tolshchina 20", d.X(0), d.Y(-8), TS)
-    for k_, t_ in enumerate((
-            "Homut = 3 kolca. V kazhdom kolce:",
-            "- razrez 2 do otv. styazhki;",
-            "- 2 otv. D6,6, tsek. D11 do 20 ot zadnej",
-            "  grani (K13);",
-            "- styazhka: D6,6, tsek. D11 sleva /",
-            "  M6 sprava (K14);",
-            "- vse otverstiya - po seredine (Z 10).",
-            "D80 H7 rastachivat v pakete 3 kolec",
-            "odnogo homuta (styanut strubcinoj),",
-            "kolca zamarkirovat.")):
-        text(msp, t_, d.X(150), d.Y(105 - k_ * 5), TS)
+    # ---- поз. 28: монтажный вид покупного держателя ----
+    d = Det(msp, ox + 330, 20, 1)
+    d.title("Poz. 28  Darxton YD80 (pokupnoj), montazhnyj vid   M 1:1", dv=143)
+    d.rect(0, 0, g.YD80_W, g.YD80_L)
+    d.line(g.YD80_W / 2, -4, g.YD80_W / 2, g.YD80_L + 4, "Osevye")
+    hole_left, hole_right = (g.YD80_W / 2 - g.YD80_HOLE_X, g.YD80_W / 2 + g.YD80_HOLE_X)
+    rows = [v - g.YD80_Z0 for v in g.YD80_HOLE_ROWS]
+    for u in (hole_left, hole_right):
+        for v in rows:
+            cbore(d, u, v, 6.8, 12, mark=False)
+    d.hdim(hole_left, hole_right, g.YD80_L, 9)
+    d.hdim(0, g.YD80_W, g.YD80_L, 17)
+    d.vdim(0, g.YD80_L, g.YD80_W, 17)
+    d.vdim(rows[0], rows[-1], g.YD80_W, 8, "3x35=105")
+    notes(msp, d.X(159), d.Y(26), [
+        "D80; os shpindelya v 53 ot plity Z.",
+        "8 otv. D6,8, tsek. D12 (K13).",
+        "Otstup krajnego ryada (7,5) sverit po detali.",
+    ])
 
 
 # ---------------------- вывод ----------------------
