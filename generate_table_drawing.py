@@ -189,7 +189,7 @@ def asm_views(fx, fy, sx, sy, tx, ty, ax, ay, k=K_ASM):
     }
 
 
-SECTION_Y = 165       # плоскость разреза A-A: через стол, BF12 и полосы
+SECTION_Y = g.BF_YC   # плоскость разреза A-A: через стол, BF12 и полосы
 
 
 def section_parts(parts, yc):
@@ -239,7 +239,7 @@ def draw_assembly(msp):
     text(msp, "A-A", AX, AY + 75, TH * 1.2, align="CENTER")
 
     # --- узел Б 1:1 (вид сверху без стола) ---
-    BX0, BX1, BY0, BY1 = 95, 252, -18, 96
+    BX0, BX1, BY0, BY1 = 95, 252, g.BASE_FRONT - 18, 96
     NX, NY = 350.0, 120.0
     nodes = {"top": (views["top"][0], views["top"][1],
                      lambda u, v: (NX + (u - BX0), NY + (v - BY0)), "z")}
@@ -247,7 +247,7 @@ def draw_assembly(msp):
     text(msp, "B (1:1), stol ne pokazan", NX + (BX1 - BX0) / 2, NY + (BY1 - BY0) + 8, TH * 1.2, align="CENTER")
     msp.add_circle((TX + 190 / k, TY + 30 / k), 70 / k, dxfattribs={"layer": "Tonkie"})
     text(msp, "B", TX + 190 / k + 26, TY + 30 / k + 20, TH * 1.2)
-    N = lambda x, y: (NX + (x - BX0), NY + (y - BY0))
+    N = lambda x, y: (NX + (x - BX0), NY + (y + g.BASE_FRONT - BY0))
     dimh(msp, N(110, 0)[0], N(240, 0)[0], N(0, -PLATE)[1], N(0, -PLATE)[1] - 10, 1.0)
     dimh(msp, N(104, 40)[0], N(144, 40)[0], N(0, 40)[1], N(0, 96)[1] + 0, 1.0)
     dimh(msp, N(144, 40)[0], N(200, 40)[0], N(0, 40)[1], N(0, 96)[1] + 0, 1.0)
@@ -279,19 +279,19 @@ def draw_assembly(msp):
 
     # --- размеры: вид сверху ---
     T = lambda x, y: (TX + x / k, TY + y / k)
-    dimh(msp, T(-240, 0)[0], T(240, 0)[0], T(0, -PLATE)[1], TY - 26, k)
+    dimh(msp, T(-240, 0)[0], T(240, 0)[0], T(0, g.BASE_FRONT - PLATE)[1], TY - 26, k)
     dimh(msp, T(-220, 0)[0], T(220, 0)[0], T(0, 130)[1], TY - 18, k, "440 (osi relsov)", T(0, 130)[1])
     dimh(msp, T(-150, 0)[0], T(150, 0)[0], T(0, 20)[1], TY - 10, k)
     dimh(msp, T(-g.Y_AXIS_X, 0)[0], T(g.Y_AXIS_X, 0)[0], T(0, 600)[1], TY + 690 / k, k, "338 (osi vintov Y)")
     dimh(msp, T(-g.BEAM_X1, 0)[0], T(g.BEAM_X1, 0)[0], T(0, 525)[1], TY + 662 / k, k)
     dimh(msp, T(-g.BEAM_X0, 0)[0], T(g.BEAM_X0, 0)[0], T(0, 525)[1], TY + 640 / k, k)
-    dimv(msp, T(0, -PLATE)[1], T(0, g.MOTOR_Y0 + g.MOTOR_L)[1], T(240, 0)[0], T(240, 0)[0] + 34, k)
-    dimv(msp, T(0, 0)[1], T(0, g.BASE_L)[1], T(240, 0)[0], T(240, 0)[0] + 24, k)
+    dimv(msp, T(0, g.BASE_FRONT - PLATE)[1], T(0, g.MOTOR_Y0 + g.MOTOR_L)[1], T(240, 0)[0], T(240, 0)[0] + 34, k)
+    dimv(msp, T(0, g.BASE_FRONT)[1], T(0, g.BASE_REAR)[1], T(240, 0)[0], T(240, 0)[0] + 24, k)
     dimv(msp, T(0, 130)[1], T(0, 530)[1], T(240, 0)[0], T(240, 0)[0] + 14, k)
-    dimv(msp, T(0, 0)[1], T(0, 130)[1], T(240, 0)[0], T(240, 0)[0] + 14, k)
-    dimv(msp, T(0, 0)[1], T(0, 20)[1], T(-150, 0)[0], T(-240, 0)[0] - 12, k)
+    dimv(msp, T(0, g.BASE_FRONT)[1], T(0, 130)[1], T(240, 0)[0], T(240, 0)[0] + 14, k)
+    dimv(msp, T(0, g.BASE_FRONT)[1], T(0, 20)[1], T(-150, 0)[0], T(-240, 0)[0] - 12, k)
     dimv(msp, T(0, 20)[1], T(0, 220)[1], T(-150, 0)[0], T(-240, 0)[0] - 12, k)
-    dimv(msp, T(0, 0)[1], T(0, g.BF_YC - 46.5)[1], T(-200, 0)[0], T(-240, 0)[0] - 24, k)
+    dimv(msp, T(0, g.BASE_FRONT)[1], T(0, g.BF_YC - 46.5)[1], T(-200, 0)[0], T(-240, 0)[0] - 24, k)
     dimv(msp, T(0, g.BK_YC - 46.5)[1], T(0, 525)[1], T(-200, 0)[0], T(-240, 0)[0] - 12, k)
 
     # --- размеры: вид спереди ---
@@ -312,7 +312,7 @@ def draw_assembly(msp):
     # --- позиции ---
     for n, x, y, bx, by in [(1, -220, 300, -290, 330), (2.2, -100, 545, -290, 545), (3, -124, 400, -290, 400),
                             (4.1, 100, 120, 290, 200), (5, 207, 480, 290, 470), (6, 220, 420, 290, 420),
-                            (10, 172, 505, 290, 520), (11, 172, 160, 290, 150), (13, 169, 610, 290, 610),
+                             (10, 172, 505, 290, 520), (11, 172, g.BF_YC, 290, 150), (13, 169, 610, 290, 610),
                             (31, -175, 568, -290, 600), (32, -197, 490, -290, 475), (2.1, -50, 10, -50, -35)]:
         balloon(msp, n, *T(x, y), *T(bx, by))
     for n, x, z, bx, bz in [(4.3, 120, 128, 120, 180), (4.2, 80, 115, 70, 180), (24, 220, 7, 280, 20),
@@ -325,16 +325,16 @@ def draw_assembly(msp):
 PLATE = g.PLATE_T
 
 ASM_BOM = [
-    ("1", "Lonzheron, profil 40x80 paz 8", "L=565", 2, "list 2"),
+    ("1", "Lonzheron, profil 40x80 paz 8", f"L={g.BASE_L}", 2, "list 2"),
     ("2.1", "Poperechina perednyaya, profil 40x80", "L=400", 1, "list 2"),
     ("2.2", "Poperechina zadnyaya, profil 40x80", "L=400", 1, "list 2"),
-    ("3", "Balka stola, profil 40x80", "L=485", 2, "list 2"),
+    ("3", "Balka stola, profil 40x80", f"L={g.BASE_L - 2 * g.CROSS_D}", 2, "list 2"),
     ("4.1", f"Plita stola, Al {g.PLATE_ALLOY}", f"300x200x{g.TABLE_PLATE_T}", 1, "list 2"),
     ("4.2", "Osnovanie stola, MDF", f"300x200x{g.TABLE_MDF_T}", 1, "list 2"),
     ("4.3", "Zhertvennyj sloj, MDF", f"300x200x{g.SPOILBOARD_BLANK_T}", 1, f"v {g.SPOILBOARD_FINISH_T}"),
     ("5", "Polosa posadochnaya, stal", "400x30x5,5", 2, "list 2"),
     ("6", "Rels HGR15", "L=400", 2, "pokup., E=20"),
-    ("9", "SHVP DFU1605 C7 (spravochno)", "L=403", 2, "pokup."),
+    ("9", "SHVP DFU1605-4 C7 (spravochno)", f"L={g.SCREW_Y_L:g}", 2, "pokup."),
     ("10", "Opora BK12", "", 2, "pokup."),
     ("11", "Opora BF12", "", 2, "pokup."),
     ("12", "Mufta 8x10 (spravochno)", "D25x30", 2, "pokup."),
@@ -382,14 +382,14 @@ ASM_NOTES = [
     "3. Rezba M8 v Al: fiksator srednej prochnosti.",
     "4. T-gajki - vstavnye (\"molotok\"): stavyatsya",
     "   v sobrannuyu ramu.",
-    "5. Gabarit bazy 480 x 653 (s motorami) x 132.",
+    "5. Gabarit bazy 480 x 663 (s motorami) x 132.",
     "6. Razmery BK12/BF12, motorov, mufty i vintov",
     "   K10 sverit s pokupnymi do sverlovki plit.",
     "7. Dlina K10: konets ne vyhodit iz plity 32",
     "   (<= 6 mm rezby), inache upretsya v profil.",
     f"8. Vtulki BK12 Y L={g.BK_SEAT}, korpus L={g.BK_L}; tortsy",
     "   zapodlitso so storony stopornoj gajki M12x1.",
-    f"   Vtulki uslovno; v kontse hoda perekrytie s gajkoj {g.Y_SLEEVE_OVERLAP:g} mm.",
+    "   Vtulki uslovno. Zazory s gajkoj i golovkami: po 6,5 mm.",
 ]
 
 
@@ -436,22 +436,23 @@ def details(msp, ox):
     # ---- поз. 1: лонжерон, 1:2 ----
     d = Det(msp, ox + 45, 485, 2)
     d.title("Poz. 1  Lonzheron, profil 40x80 paz 8, 6060/6063-T6  2 sht.   M 1:2", dv=66)
-    d.rect(0, 0, 565, 80)
+    length = g.BASE_L
+    d.rect(0, 0, length, 80)
     for v in (16, 24, 56, 64):
-        d.line(0, v, 565, v, "Tonkie")
-    for u in (20, 545):
+        d.line(0, v, length, v, "Tonkie")
+    for u in (20, length - 20):
         for v in CORE:
             d.hole(u, v, 9)
-    for u0, u1 in ((0, 15), (550, 565)):
+    for u0, u1 in ((0, 15), (length - 15, length)):
         for v in CORE:
             d.hidden_bore(u0, u1, v, 6.8)
-    d.hdim(0, 565, 80, 16)
+    d.hdim(0, length, 80, 16)
     d.hdim(0, 20, 80, 8)
-    d.hdim(545, 565, 80, 8)
+    d.hdim(length - 20, length, 80, 8)
     d.vdim(0, 20, 0, -8)
     d.vdim(20, 60, 0, -8)
     d.vdim(60, 80, 0, -8)
-    d.leader(545, 20, -40, -24, "4 otv. D9 skvoz (po osi X)")
+    d.leader(length - 20, 20, -40, -24, "4 otv. D9 skvoz (po osi X)")
     d.leader(10, 20, 30, -26, "M8 gl. 15 v serdechnike, 2 otv. s kazhdogo tortsa")
     e = Det(msp, ox + 345, 485, 2)
     draw_profile_section(msp, e.X(0), e.Y(0), 40, 80, 2, hatch=False)
@@ -462,15 +463,16 @@ def details(msp, ox):
     # ---- поз. 3: балка стола, 1:2 ----
     d = Det(msp, ox + 470, 485, 2)
     d.title("Poz. 3  Balka stola, profil 40x80   2 sht.   M 1:2", dv=66)
-    d.rect(0, 0, 485, 80)
+    length = g.BASE_L - 2 * g.CROSS_D
+    d.rect(0, 0, length, 80)
     for v in (16, 24, 56, 64):
-        d.line(0, v, 485, v, "Tonkie")
-    for u0, u1 in ((0, 25), (460, 485)):
+        d.line(0, v, length, v, "Tonkie")
+    for u0, u1 in ((0, 25), (length - 25, length)):
         for v in CORE:
             d.hidden_bore(u0, u1, v, 6.8)
-    d.hdim(0, 485, 80, 10)
-    d.vdim(0, 20, 485, 8)
-    d.vdim(20, 60, 485, 8)
+    d.hdim(0, length, 80, 10)
+    d.vdim(0, 20, length, 8)
+    d.vdim(20, 60, length, 8)
     d.leader(11, 20, 25, -24, "M8 gl. 25 v serdechnike, 2 otv. s kazhdogo tortsa")
 
     # ---- поз. 2.1, 2.2: поперечины, 1:2 ----

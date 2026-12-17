@@ -32,6 +32,8 @@ SCREW_R, NUT_R, NUT_L = 8, 14, 100        # DFU1605; длина гайки ~100 
 FLANGE_R, FLANGE_FLAT, FLANGE_T = 24, 20, 10
 BK_L, BF_L, BKF_W, BKF_H, BKF_CH = 25, 20, 60, 43, 25  # сверить с чертежом поставщика
 BK_SEAT, BK_THREAD, BK_STUB = 42, 13, 15  # шейка, резьба M12x1, хвостовик Ø10
+BF_BEARING_W = 8
+XY_NUT_L, K11_HEAD_H = 100, 5  # DFU1605-4 и головка M5 DIN 912
 MOTOR, MOTOR_L = 57, 76                   # NEMA 23, корпус 76 мм, 1,9 Н·м
 SPINDLE_D, SPINDLE_L = 80, 240            # 1,5 кВт, ER11; длина с запасом — сверить с покупным
 STICKOUT = 35                             # вылет инструмента от торца шпинделя
@@ -45,7 +47,8 @@ BASE_TOP = FOOT_H + BASE_H
 STRIP = 5.5                 # посадочная полоса под рельс: полоса 6, шлифовать в 5,5
 RAIL_X = 220                # рельсы Y: X = ±220
 Y_RAIL_L, Y_RAIL_Y0 = 400, 130
-BASE_L = 565
+BASE_FRONT, BASE_REAR = -10, 565
+BASE_L = BASE_REAR - BASE_FRONT
 CROSS_D = 40
 BEAM_LEN, BEAM_H, BEAM_D = 480, 100, 50
 BEAM_WALL = 4               # балка X: стальная труба 100x50x4
@@ -59,6 +62,8 @@ X_COUPLING = (X_BK_FACE + BK_THREAD, X_BK_FACE + BK_THREAD + 30)
 X_MOTOR_FACE = X_COUPLING[1] + 7
 SCREW_X = (-250, X_COUPLING[0] + BK_STUB)
 SCREW_X_L = SCREW_X[1] - SCREW_X[0]
+X_BF_CENTER = -230
+X_NUT_FACE = 23           # правая грань кронштейна относительно оси суппорта
 SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
 SADDLE_Z0, SADDLE_Z1 = 240, 537
 Z_MOTOR_PLATE_T = 10        # поз. 19.4, Д16Т
@@ -85,11 +90,18 @@ Y_AXIS_Z = 47
 BEAM_X0, BEAM_X1 = 104, 144 # балки стола (ось ±124)
 PLATE_T = 6                 # стальные плиты: угловые, моторные, под BK/BF
 CORNER_X0 = 110             # угловые плиты от X=±110 до ±240
-BF_YC, BK_YC = 160, 507.5   # центры BF12 и BK12 по Y
-MOTOR_Y0 = BASE_L + PLATE_T # фланец мотора Y на задней плите
+BF_YC, BK_YC = 150, 507.5   # центры BF12 и BK12 по Y
+MOTOR_Y0 = BASE_REAR + PLATE_T # фланец мотора Y на задней плите
 Y_BK_FACE = BK_YC + BK_L / 2
 COUPLING_Y = (Y_BK_FACE + BK_THREAD, Y_BK_FACE + BK_THREAD + 30)
-SCREW_Y = (145, COUPLING_Y[0] + BK_STUB)
+SCREW_Y = (135, COUPLING_Y[0] + BK_STUB)
+SCREW_Y_L = SCREW_Y[1] - SCREW_Y[0]
+X_BF_SHOULDER = X_BF_CENTER + BF_BEARING_W / 2
+Y_BF_SHOULDER = BF_YC + BF_BEARING_W / 2
+Y_NUT_FACE = -51           # передняя грань стойки 16.1 относительно центра плиты 8
+Y_BR_SHELF_START = -72
+Y_BR_SHELF_L = 60
+Y_BR_MOUNT_ROWS = (16, 60) # от передней кромки плиты 8
 # Вылет оси шпинделя вперёд от центра опорной плиты gantry
 BF = UPRIGHT_D / 2 + BEAM_D - UPRIGHT_SHIFT      # центр плиты -> передняя грань балки
 SADDLE_REAR = STRIP + CAR_H                      # передняя грань балки -> тыл суппорта
@@ -98,8 +110,6 @@ TOOL_FROM_SADDLE = CAR_H + ZPLATE_T + CLAMP_SPACER + CLAMP_WALL + SPINDLE_D / 2
 TOOL_OFFSET = BF + SADDLE_FRONT + TOOL_FROM_SADDLE
 Z_LOW = TABLE_TOP           # кончик инструмента на столе
 Z_NUT_TOP = Z_LOW + 38 + ZPLATE_L
-X_SLEEVE_OVERLAP = (WORK_X + NUT_L) / 2 - (X_BK_FACE - BK_SEAT)
-Y_SLEEVE_OVERLAP = TABLE_Y0 + WORK_Y + TOOL_OFFSET + NUT_L / 2 - (Y_BK_FACE - BK_SEAT)
 Z_SLEEVE_OVERLAP = Z_NUT_TOP + WORK_Z - (Z_BK_FACE - BK_SEAT)
 
 
@@ -126,11 +136,15 @@ def cyl(pos, name, layer, group, axis, c1, c2, r, a0, a1, hidden=False):
     return P(pos, name, layer, group, (c1 - r, c1 + r), (c2 - r, c2 + r), (lo, hi), "z", hidden)
 
 
-def supported_screw(pos, group, axis, c1, c2, free_end, bk_face, *, hidden=False, sleeves=False):
+def supported_screw(pos, group, axis, c1, c2, free_end, bk_face, *,
+                    bf_shoulder=None, hidden=False, sleeves=False):
     name = f"винт {axis.upper()}"
     seat_start = bk_face - BK_SEAT
     thread_end = bk_face + BK_THREAD
-    yield cyl(pos, name, "SHVP", group, axis, c1, c2, SCREW_R, free_end, seat_start, hidden)
+    body_start = free_end if bf_shoulder is None else bf_shoulder
+    if bf_shoulder is not None:
+        yield cyl(pos, name, "SHVP", group, axis, c1, c2, 5, free_end, bf_shoulder, True)
+    yield cyl(pos, name, "SHVP", group, axis, c1, c2, SCREW_R, body_start, seat_start, hidden)
     yield cyl(pos, name, "SHVP", group, axis, c1, c2, 6, seat_start, bk_face, True)
     yield cyl(pos, name, "SHVP", group, axis, c1, c2, 6, bk_face, thread_end, hidden)
     yield cyl(pos, name, "SHVP", group, axis, c1, c2, 5, thread_end, thread_end + BK_STUB, True)
@@ -149,39 +163,39 @@ def base_parts(fasteners=False, sleeves=False):
     a = parts.append
     zc = (FOOT_H + 20, FOOT_H + 60)          # оси сердечников профиля 40x80 по высоте
     for s in (-1, 1):
-        a(P(1, "лонжерон", "Rama", "base", sorted((s * 200, s * 240)), (0, BASE_L), (FOOT_H, BASE_TOP)))
-        a(P(3, "балка стола", "Rama", "base", sorted((s * BEAM_X0, s * BEAM_X1)), (CROSS_D, BASE_L - CROSS_D), (FOOT_H, BASE_TOP)))
+        a(P(1, "лонжерон", "Rama", "base", sorted((s * 200, s * 240)), (BASE_FRONT, BASE_REAR), (FOOT_H, BASE_TOP)))
+        a(P(3, "балка стола", "Rama", "base", sorted((s * BEAM_X0, s * BEAM_X1)), (BASE_FRONT + CROSS_D, BASE_REAR - CROSS_D), (FOOT_H, BASE_TOP)))
         a(P(5, "полоса", "Relsy", "base", sorted((s * (RAIL_X - 15), s * (RAIL_X + 15))), (Y_RAIL_Y0, Y_RAIL_Y0 + Y_RAIL_L), (BASE_TOP, BASE_TOP + STRIP)))
         a(P(6, "рельс Y", "Relsy", "base", sorted((s * (RAIL_X - RAIL_W / 2), s * (RAIL_X + RAIL_W / 2))), (Y_RAIL_Y0, Y_RAIL_Y0 + Y_RAIL_L), (BASE_TOP + STRIP, BASE_TOP + STRIP + RAIL_H)))
         ax = s * Y_AXIS_X
         parts.extend(supported_screw(9, "base", "y", ax, Y_AXIS_Z, SCREW_Y[0], Y_BK_FACE,
-                                     hidden=True, sleeves=sleeves))
+                                     bf_shoulder=Y_BF_SHOULDER, hidden=True, sleeves=sleeves))
         x_in = 200 - PLATE_T
         for yc, n, name, ln in ((BF_YC, 11, "BF12 Y", BF_L), (BK_YC, 10, "BK12 Y", BK_L)):
             a(P(32, "плита опоры Y", "Uzly", "base", sorted((s * x_in, s * 200)), (yc - 46.5, yc + 17.5), (FOOT_H, BASE_TOP), "", True))
             a(P(n, name, "Uzly", "base", sorted((s * x_in, s * (x_in - BKF_H))), (yc - ln / 2, yc + ln / 2), (Y_AXIS_Z - BKF_W / 2, Y_AXIS_Z + BKF_W / 2), "", True))
         a(cyl(12, "муфта Y", "Privod", "base", "y", ax, Y_AXIS_Z, 12.5, *COUPLING_Y, True))
         a(P(13, "мотор Y", "Privod", "base", (ax - MOTOR / 2, ax + MOTOR / 2), (MOTOR_Y0, MOTOR_Y0 + MOTOR_L), (Y_AXIS_Z - MOTOR / 2, Y_AXIS_Z + MOTOR / 2)))
-        a(P(30, "плита угловая", "Uzly", "base", sorted((s * CORNER_X0, s * 240)), (-PLATE_T, 0), (FOOT_H, BASE_TOP)))
-        a(P(31, "плита моторная", "Uzly", "base", sorted((s * CORNER_X0, s * 240)), (BASE_L, BASE_L + PLATE_T), (FOOT_H, BASE_TOP)))
-        for yy in (30, BASE_L - 30):
+        a(P(30, "плита угловая", "Uzly", "base", sorted((s * CORNER_X0, s * 240)), (BASE_FRONT - PLATE_T, BASE_FRONT), (FOOT_H, BASE_TOP)))
+        a(P(31, "плита моторная", "Uzly", "base", sorted((s * CORNER_X0, s * 240)), (BASE_REAR, BASE_REAR + PLATE_T), (FOOT_H, BASE_TOP)))
+        for yy in (BASE_FRONT + 30, BASE_REAR - 30):
             a(cyl(24, "опора", "Rama", "base", "z", s * 220, yy, 15, 0, FOOT_H))
         if fasteners:
             for z in zc:
-                for yy in (CROSS_D / 2, BASE_L - CROSS_D / 2):        # K1: лонжерон -> поперечина
+                for yy in (BASE_FRONT + CROSS_D / 2, BASE_REAR - CROSS_D / 2): # K1
                     a(cyl(41, "винт M8x55", "Krepezh", "base", "x", yy, z, 4, s * 185, s * 240, True))
                     a(cyl(41, "головка M8", "Krepezh", "base", "x", yy, z, 6.5, s * 240, s * 248))
                 bx = s * (BEAM_X0 + BEAM_X1) / 2                     # K2: плита + поперечина -> балка
-                a(cyl(42, "винт M8x70", "Krepezh", "base", "y", bx, z, 4, -PLATE_T, CROSS_D + 24, True))
-                a(cyl(42, "винт M8x70", "Krepezh", "base", "y", bx, z, 4, BASE_L - CROSS_D - 24, BASE_L + PLATE_T, True))
+                a(cyl(42, "винт M8x70", "Krepezh", "base", "y", bx, z, 4, BASE_FRONT - PLATE_T, BASE_FRONT + CROSS_D + 24, True))
+                a(cyl(42, "винт M8x70", "Krepezh", "base", "y", bx, z, 4, BASE_REAR - CROSS_D - 24, BASE_REAR + PLATE_T, True))
                 for x in (bx, s * 220):                              # K3: плита -> торец лонжерона
-                    a(cyl(43, "головка M8", "Krepezh", "base", "y", x, z, 6.5, -PLATE_T - 8, -PLATE_T))
-                    a(cyl(43, "головка M8", "Krepezh", "base", "y", x, z, 6.5, BASE_L + PLATE_T, BASE_L + PLATE_T + 8))
-                a(cyl(43, "винт M8x20", "Krepezh", "base", "y", s * 220, z, 4, -PLATE_T, 14, True))
-                a(cyl(43, "винт M8x20", "Krepezh", "base", "y", s * 220, z, 4, BASE_L - 14, BASE_L + PLATE_T, True))
-                a(cyl(44, "головка M6", "Krepezh", "base", "y", s * 172, z, 5, -PLATE_T - 6, -PLATE_T))
-    a(P(2, "поперечина перед", "Rama", "base", (-200, 200), (0, CROSS_D), (FOOT_H, BASE_TOP)))
-    a(P(2, "поперечина зад", "Rama", "base", (-200, 200), (BASE_L - CROSS_D, BASE_L), (FOOT_H, BASE_TOP)))
+                    a(cyl(43, "головка M8", "Krepezh", "base", "y", x, z, 6.5, BASE_FRONT - PLATE_T - 8, BASE_FRONT - PLATE_T))
+                    a(cyl(43, "головка M8", "Krepezh", "base", "y", x, z, 6.5, BASE_REAR + PLATE_T, BASE_REAR + PLATE_T + 8))
+                a(cyl(43, "винт M8x20", "Krepezh", "base", "y", s * 220, z, 4, BASE_FRONT - PLATE_T, BASE_FRONT + 14, True))
+                a(cyl(43, "винт M8x20", "Krepezh", "base", "y", s * 220, z, 4, BASE_REAR - 14, BASE_REAR + PLATE_T, True))
+                a(cyl(44, "головка M6", "Krepezh", "base", "y", s * 172, z, 5, BASE_FRONT - PLATE_T - 6, BASE_FRONT - PLATE_T))
+    a(P(2, "поперечина перед", "Rama", "base", (-200, 200), (BASE_FRONT, BASE_FRONT + CROSS_D), (FOOT_H, BASE_TOP)))
+    a(P(2, "поперечина зад", "Rama", "base", (-200, 200), (BASE_REAR - CROSS_D, BASE_REAR), (FOOT_H, BASE_TOP)))
     # ---------- Стол ----------
     tx0, tx1, ty0, ty1 = -WORK_X / 2, WORK_X / 2, TABLE_Y0, TABLE_Y0 + WORK_Y
     plate_top = BASE_TOP + TABLE_PLATE_T
@@ -213,16 +227,17 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         for xx in (s * 194, s * 240):
             a(P(15, "щека", "Uzly", "gantry", sorted((xx, xx + s * 6)), (fc - 80, fc + 80), (foot_z + GANTRY_PLATE_T, foot_z + GANTRY_PLATE_T + 100)))
         ax = s * Y_AXIS_X
-        # кронштейн 16.1 сварной, всё из листа 10: стойка 2 пластины, задняя грань фрезеруется в 19;
+        # кронштейн 16.1 сварной, всё из листа 10: стойка 2 пластины, передняя грань фрезеруется в 19;
         # полка фрезеруется в 8; выше верха профиля сужен (край стола)
-        by = (fc - 20 - NUT_BR_T, fc - 20)
+        face = fc + Y_NUT_FACE
+        by = (face, face + NUT_BR_T)
         sh = foot_z - NUT_BR_SHELF
         a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 20, ax + s * 20)), by, (foot_z - NUT_BR_H, BASE_TOP), "", True))
         a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 14, ax + s * 20)), by, (BASE_TOP, sh), "", True))
-        a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 14, ax + s * 20)), (fc - 60, fc), (sh, foot_z), "", True))
-        a(cyl(9, "гайка Y", "SHVP", "gantry", "y", ax, Y_AXIS_Z, NUT_R, fc - NUT_L / 2, fc + NUT_L / 2, True))
+        a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 14, ax + s * 20)), (fc + Y_BR_SHELF_START, fc + Y_BR_SHELF_START + Y_BR_SHELF_L), (sh, foot_z), "", True))
+        a(cyl(9, "гайка Y", "SHVP", "gantry", "y", ax, Y_AXIS_Z, NUT_R, face, face + XY_NUT_L - FLANGE_T, True))
         # фланец гайки D48 с лысками 40 (лыски по X)
-        a(P(9, "фланец гайки Y", "SHVP", "gantry", (ax - FLANGE_FLAT, ax + FLANGE_FLAT), (fc - 20, fc - 20 + FLANGE_T), (Y_AXIS_Z - FLANGE_R, Y_AXIS_Z + FLANGE_R), "", True))
+        a(P(9, "фланец гайки Y", "SHVP", "gantry", (ax - FLANGE_FLAT, ax + FLANGE_FLAT), (face - FLANGE_T, face), (Y_AXIS_Z - FLANGE_R, Y_AXIS_Z + FLANGE_R), "", True))
     a(P(17, "балка X", "Rama", "gantry", (-BEAM_LEN / 2, BEAM_LEN / 2), (bf, bf + BEAM_D), (BEAM_Z0, BEAM_Z0 + BEAM_H)))
     bc = BEAM_Z0 + BEAM_H / 2
     for s in (-1, 1):
@@ -234,9 +249,10 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
     x_axis_z = top + 10 + BKF_CH
     a(P(19.2, "плита BF X", "Uzly", "gantry", (-240, -200), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
     a(P(19.1, "плита BK X", "Uzly", "gantry", (195, 280), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
-    a(P(11, "BF12 X", "Uzly", "gantry", (-240, -220), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
+    a(P(11, "BF12 X", "Uzly", "gantry", (X_BF_CENTER - BF_L / 2, X_BF_CENTER + BF_L / 2), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
     a(P(10, "BK12 X", "Uzly", "gantry", (X_BK_FACE - BK_L, X_BK_FACE), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
-    parts.extend(supported_screw(20, "gantry", "x", x_axis_y, x_axis_z, SCREW_X[0], X_BK_FACE, sleeves=sleeves))
+    parts.extend(supported_screw(20, "gantry", "x", x_axis_y, x_axis_z, SCREW_X[0], X_BK_FACE,
+                                 bf_shoulder=X_BF_SHOULDER, sleeves=sleeves))
     a(cyl(12, "муфта X", "Privod", "gantry", "x", x_axis_y, x_axis_z, 12.5, *X_COUPLING))
     a(P(19.3, "плита мотора X", "Uzly", "gantry", (X_MOTOR_FACE - 10, X_MOTOR_FACE), (x_axis_y - 30, x_axis_y + 30), (top - 15, top + 70)))
     a(P(13, "мотор X", "Privod", "gantry", (X_MOTOR_FACE, X_MOTOR_FACE + MOTOR_L), (x_axis_y - MOTOR / 2, x_axis_y + MOTOR / 2), (x_axis_z - MOTOR / 2, x_axis_z + MOTOR / 2)))
@@ -247,8 +263,11 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         rz = bc + s * X_RAIL_DZ
         a(P(21, "каретка X", "Uzly", "saddle", (tx + dx - CAR_L / 2, tx + dx + CAR_L / 2), (sr, sr + CAR_H - 4), (rz - CAR_W / 2, rz + CAR_W / 2)))
     a(P(22, "суппорт", "Golova", "saddle", (tx - SADDLE_W / 2, tx + SADDLE_W / 2), (sf, sr), (SADDLE_Z0, SADDLE_Z1)))
-    a(P(16, "кронштейн гайки X", "Uzly", "saddle", (tx - 20, tx + 20), (sr, x_axis_y + 24), (x_axis_z - 20, x_axis_z + 20)))
-    a(cyl(20, "гайка X", "SHVP", "saddle", "x", x_axis_y, x_axis_z, NUT_R, tx - NUT_L / 2, tx + NUT_L / 2))
+    face = tx + X_NUT_FACE
+    a(P(16, "кронштейн гайки X", "Uzly", "saddle", (face - 40, face), (sr, sr + 83), (x_axis_z - 20, x_axis_z + 20)))
+    a(cyl(20, "гайка X", "SHVP", "saddle", "x", x_axis_y, x_axis_z, NUT_R, face - XY_NUT_L + FLANGE_T, face))
+    a(P(20, "фланец гайки X", "SHVP", "saddle", (face, face + FLANGE_T), (x_axis_y - FLANGE_R, x_axis_y + FLANGE_R),
+        (x_axis_z - FLANGE_FLAT, x_axis_z + FLANGE_FLAT)))
     zaxis_y = sf - BKF_CH
     a(P(10, "BK12 Z", "Uzly", "saddle", (tx - 30, tx + 30), (sf - BKF_H, sf), (BK_Z0, BK_Z0 + BK_L)))
     parts.extend(supported_screw(23, "saddle", "z", tx, zaxis_y, Z_NUT_TOP - NUT_L, Z_BK_FACE, sleeves=sleeves))
@@ -301,6 +320,7 @@ ALLOWED = [
     ("винт Y", "гайка Y"), ("винт Y", "кронштейн гайки Y"), ("винт Y", "фланец гайки Y"),
     ("рельс Y", "каретка Y"), ("рельс X", "каретка X"), ("рельс Z", "каретка Z"),
     ("винт X", "гайка X"), ("винт X", "кронштейн гайки X"),
+    ("винт X", "фланец гайки X"),
     ("винт Z", "гайка Z"), ("винт Z", "кронштейн гайки Z"), ("винт Z", "фланец гайки Z"),
 ]
 
@@ -309,11 +329,23 @@ def overlap(a, b, eps=1e-6):
     return all(min(getattr(a, k)[1], getattr(b, k)[1]) - max(getattr(a, k)[0], getattr(b, k)[0]) > eps for k in "xyz")
 
 
+def xy_clearances():
+    """Зазоры у BF12 и втулки BK12 на концах рабочего поля, включая головки K11."""
+    x_left = -WORK_X / 2 + X_NUT_FACE - XY_NUT_L + FLANGE_T
+    x_right = WORK_X / 2 + X_NUT_FACE + FLANGE_T + K11_HEAD_H
+    y_front = TABLE_Y0 + TOOL_OFFSET + Y_NUT_FACE - FLANGE_T - K11_HEAD_H
+    y_rear = TABLE_Y0 + WORK_Y + TOOL_OFFSET + Y_NUT_FACE + XY_NUT_L - FLANGE_T
+    return ((x_left - (X_BF_CENTER + BF_L / 2), X_BK_FACE - BK_SEAT - x_right),
+            (y_front - (BF_YC + BF_L / 2), Y_BK_FACE - BK_SEAT - y_rear))
+
+
 def check_collisions():
     """Перебор всех комбинаций крайних положений X/Y/Z (рабочий ход ±запас)."""
+    (x_left, x_right), (y_front, y_rear) = xy_clearances()
+    assert x_left > 2 and x_right > 9 and min(y_front, y_rear) > 5, "Недостаточный осевой зазор гаек X/Y"
     problems = set()
     positions = itertools.product(
-        (-WORK_X / 2 - 12, WORK_X / 2 + 12),
+        (-WORK_X / 2 - 2, WORK_X / 2 + 9),
         (TABLE_Y0 - 5, TABLE_Y0 + WORK_Y + 5),
         (0, WORK_Z),
     )
@@ -333,7 +365,7 @@ def check_collisions():
     # Рельс должен оставаться под каретками
     rail_z = (Z_LOW + 38 + 10, Z_LOW + 38 + 10 + Z_RAIL_L)
     assert rail_z[0] + WORK_Z <= Z_CAR_C - 40 - CAR_L / 2 and rail_z[1] >= Z_CAR_C + 40 + CAR_L / 2, "Каретка Z сходит с рельса"
-    assert WORK_X / 2 + 12 + 40 + CAR_L / 2 <= X_RAIL_L / 2, "Каретка X сходит с рельса"
+    assert WORK_X / 2 + 9 + 40 + CAR_L / 2 <= X_RAIL_L / 2, "Каретка X сходит с рельса"
     x_stroke = X_RAIL_L - (80 + CAR_L)
     y_stroke = Y_RAIL_L - (100 + CAR_L)
     for ty in (TABLE_Y0 - 5, TABLE_Y0 + WORK_Y + 5):
@@ -584,7 +616,7 @@ BOM = [
     (6, "Рельс HGR15, ось Y", f"L={Y_RAIL_L}", 2, ""),
     (7, "Каретка HGH15CA, ось Y", "", 4, "шаг 100"),
     (8, "Плита опорная gantry", f"91×160×{GANTRY_PLATE_T}", 2, "сталь"),
-    (9, "ШВП DFU1605 C7, ось Y", "L≈403", 2, "преднатяг"),
+    (9, "ШВП DFU1605-4 C7, ось Y", f"L={SCREW_Y_L:g}", 2, "преднатяг"),
     (10, "Опора BK12 (X, Y×2, Z)", "", 4, ""),
     (11, "Опора BF12 (X, Y×2)", "", 3, ""),
     (12, "Муфта лучевая 8×10", "D25×30", 4, ""),
@@ -595,7 +627,7 @@ BOM = [
     (17, "Балка X, труба 100×50×4", f"L={BEAM_LEN}", 1, "сталь Ст3"),
     (18, "Рельс HGR15, ось X", f"L={X_RAIL_L}", 2, ""),
     (19, "Плиты BK/BF X и моторов X, Z", "", 4, "19.1-19.4"),
-    (20, "ШВП DFU1605 C7, ось X", f"L={SCREW_X_L:g}", 1, "преднатяг"),
+    (20, "ШВП DFU1605-4 C7, ось X", f"L={SCREW_X_L:g}", 1, "преднатяг"),
     (21, "Каретка HGH15CA, ось X", "", 4, "шаг 80"),
     (22, "Суппорт X", f"{SADDLE_W}×{SADDLE_Z1 - SADDLE_Z0}×{SADDLE_T}", 1, "Al"),
     (23, "ШВП DFU1605 C7, ось Z", "L≈215", 1, "без BF12"),
@@ -623,8 +655,8 @@ NOTES = [
     "8. Размеры покупных узлов сверить до изготовления кронштейнов:",
     "    шпиндель, гайка DFU1605, каретка HGH15CA.",
     f"9. Втулки BK12 X/Y/Z L={BK_SEAT}, показаны условно.",
-    "    В конце хода осевое перекрытие с гайкой по модели:",
-    f"    X {X_SLEEVE_OVERLAP:g}; Y {Y_SLEEVE_OVERLAP:g}; Z {Z_SLEEVE_OVERLAP:g} мм.",
+    "    Зазоры с головками K11, BF12 / втулка BK12:",
+    "    X 3 / 10; Y 6,5 / 6,5 мм. Z: осевое перекрытие 15 мм.",
 ]
 
 
@@ -691,7 +723,7 @@ def main():
     # Осевые: инструмент и середина базы
     tool_y = TABLE_Y0 + WORK_Y / 2
     msp.add_line((fx, fz - 15), (fx, fz + 640), dxfattribs={"layer": "Osevye"})
-    msp.add_line((tx, ty - 15), (tx, ty + BASE_L + 75), dxfattribs={"layer": "Osevye"})
+    msp.add_line((tx, ty + BASE_FRONT - 15), (tx, ty + BASE_REAR + 75), dxfattribs={"layer": "Osevye"})
     msp.add_line((tx - 260, ty + tool_y), (tx + 260, ty + tool_y), dxfattribs={"layer": "Osevye"})
     msp.add_line((sx - tool_y, sz + 110), (sx - tool_y, sz + 640), dxfattribs={"layer": "Osevye"})
 
@@ -710,16 +742,16 @@ def main():
     # --- Размеры: вид сверху ---
     overall_x1 = X_MOTOR_FACE + MOTOR_L
     overall_y1 = MOTOR_Y0 + MOTOR_L
-    dim_h(msp, tx - 240, tx + 240, ty - PLATE_T, ty - 28)
+    dim_h(msp, tx - 240, tx + 240, ty + BASE_FRONT - PLATE_T, ty - 38)
     dim_h(msp, tx - WORK_X / 2, tx + WORK_X / 2, ty + TABLE_Y0, ty - 56, "300 (поле X)")
-    dim_v(msp, ty, ty + BASE_L, tx + 240, tx + 385)
-    dim_v(msp, ty - PLATE_T, ty + overall_y1, tx + 240, tx + 415)
+    dim_v(msp, ty + BASE_FRONT, ty + BASE_REAR, tx + 240, tx + 385)
+    dim_v(msp, ty + BASE_FRONT - PLATE_T, ty + overall_y1, tx + 240, tx + 415)
     dim_v(msp, ty + TABLE_Y0, ty + TABLE_Y0 + WORK_Y, tx - 150, tx - 272, "200 (поле Y)")
     dim_v(msp, ty + Y_RAIL_Y0, ty + Y_RAIL_Y0 + Y_RAIL_L, tx - 240, tx - 305)
 
     # --- Размеры: вид спереди ---
     dim_h(msp, fx - BEAM_LEN / 2, fx + BEAM_LEN / 2, fz + BEAM_Z0 + BEAM_H, fz + 645, f"балка {BEAM_LEN}, рельс {X_RAIL_L}")
-    dim_h(msp, fx - 246, fx + overall_x1, fz, fz - 40)
+    dim_h(msp, fx + SCREW_X[0], fx + overall_x1, fz, fz - 40)
     dim_h(msp, fx - RAIL_X, fx + RAIL_X, fz, fz - 16)
     dim_v(msp, fz, fz + MACHINE_HEIGHT, fx - 246, fx - 300)
     dim_v(msp, fz, fz + TABLE_TOP, fx - 246, fx - 268)
@@ -728,8 +760,8 @@ def main():
     dim_v(msp, fz + TABLE_TOP, fz + TABLE_TOP + WORK_Z, fx, fx + 150, "ход Z 60")
 
     # --- Размеры: вид слева ---
-    dim_h(msp, sx - BASE_L, sx, sz, sz - 34)
-    dim_h(msp, sx - overall_y1, sx + PLATE_T, sz, sz - 66)
+    dim_h(msp, sx - BASE_REAR, sx - BASE_FRONT, sz, sz - 34)
+    dim_h(msp, sx - overall_y1, sx - BASE_FRONT + PLATE_T, sz, sz - 66)
     fc = tool_y + TOOL_OFFSET
     offset_label = f"{TOOL_OFFSET:g}".replace(".", ",")
     dim_h(msp, sx - fc, sx - tool_y, sz + 320, sz + 645, f"вылет {offset_label}")
@@ -775,9 +807,9 @@ def main():
     ax.set_ylim(0, SHEET_H)
     fig.savefig(OUT.with_suffix(".pdf"))
     print(f"Проверка корпусов пройдена. Запас хода рельсов: X {strokes[0]:.1f}, Y {strokes[1]:.1f}, Z {strokes[2]:.1f} мм")
-    print(f"Осевое перекрытие втулок с габаритами гаек: X {X_SLEEVE_OVERLAP:g}; Y {Y_SLEEVE_OVERLAP:g}; Z {Z_SLEEVE_OVERLAP:g} мм")
+    print(f"Зазоры X/Y у опор с головками K11: {xy_clearances()} мм; осевое перекрытие Z: {Z_SLEEVE_OVERLAP:g} мм")
     print(f"Вылет инструмента от центра плиты gantry: {TOOL_OFFSET:.1f} мм")
-    print(f"Габарит: X {246 + overall_x1}, Y {overall_y1 + PLATE_T}, Z {MACHINE_HEIGHT}")
+    print(f"Габарит в среднем положении: X {overall_x1 - SCREW_X[0]:g}, Y {overall_y1 - BASE_FRONT + PLATE_T}, Z {MACHINE_HEIGHT}")
 
 
 if __name__ == "__main__":

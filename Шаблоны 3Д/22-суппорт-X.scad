@@ -10,12 +10,12 @@ punch_tip_d = 1.6;
 /* [Скрытые параметры] */
 x_carriages = [for (x = [47, 73, 127, 153], y = [35, 61, 99, 125]) [x, y]];
 z_carriages = [for (x = [12, 38, 162, 188], y = [27, 53, 107, 133]) [x, y]];
-bracket = [for (x = [88, 112], y = [153, 177]) [x, y]];
+bracket = [for (x = [91, 115], y = [153, 177]) [x, y]];
 support = [[77, 244.5], [123, 244.5]];
 motor_mount = [for (x = [75, 100, 125]) [x, 9]];
 
 if (edge)
     aluminum_jig([200, 18], motor_mount, "22 TOP EDGE", [40, 9], punch_tip_d);
 else
-    aluminum_jig([200, 292], concat(x_carriages, z_carriages, bracket, support),
+    aluminum_jig([200, 297], concat(x_carriages, z_carriages, bracket, support),
                  "22 FRONT", [100, 210], punch_tip_d);

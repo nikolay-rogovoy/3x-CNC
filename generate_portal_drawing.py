@@ -163,7 +163,7 @@ def draw_assembly(msp):
     L = lambda y, z: (SX - y / k, SY + z / k)
     # --- размеры: вид спереди ---
     motor_end = F(g.X_MOTOR_FACE + g.MOTOR_L, 0)[0]
-    dimh(msp, F(-246, 0)[0], motor_end, F(0, 129)[1], FY - 14, k)
+    dimh(msp, F(g.SCREW_X[0], 0)[0], motor_end, F(0, 129)[1], FY - 14, k, "616 (bez krepezha)")
     dimh(msp, F(-220, 0)[0], F(220, 0)[0], F(0, 116)[1], FY - 7, k, "440 (osi relsov Y)")
     dimh(msp, F(-240, 0)[0], F(240, 0)[0], F(0, 370)[1], FY + 640 / k - 12, k)
     dimv(msp, F(0, 0)[1], F(0, 129)[1], F(-246, 0)[0], F(-246, 0)[0] - 8, k)
@@ -229,7 +229,7 @@ ASM_BOM = [
     ("5.2", "Polosa X, stal 45", "480x30x5,5", 2, "list 2"),
     ("7", "Karetka HGH15CA (os Y)", "", 4, "pokup."),
     ("8", "Plita opornaya, stal (svar. s 15)", "91x160x9", 2, "1 + 1 zerk."),
-    ("9", "Gajka SHVP Y DFU1605 (vint - chert. bazy)", "", 2, "pokup."),
+    ("9", "Gajka SHVP Y DFU1605-4 (vint - chert. bazy)", "L=100", 2, "pokup."),
     ("10", "Opora BK12 (X, Z)", "", 2, "pokup."),
     ("11", "Opora BF12 (X)", "", 1, "pokup."),
     ("12", "Mufta 8x10 (X, Z)", "D25x30", 2, "pokup."),
@@ -245,7 +245,7 @@ ASM_BOM = [
     ("19.2", "Plita BF12 X, D16T", "40x60x10", 1, "list 3"),
     ("19.3", "Plita motora X, D16T", "60x85x10", 1, "list 3"),
     ("19.4", "Plita motora Z, D16T", f"70x80x{g.Z_MOTOR_PLATE_T}", 1, "list 3"),
-    ("20", "SHVP DFU1605 C7 (os X)", f"L={g.SCREW_X_L:g}", 1, "pokup."),
+    ("20", "SHVP DFU1605-4 C7 (os X)", f"L={g.SCREW_X_L:g}", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
     ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x{g.SADDLE_Z1 - g.SADDLE_Z0:g}x{g.SADDLE_T}", 1, "list 2"),
     ("23", "SHVP DFU1605 C7 (os Z)", "L~215", 1, "pokup."),
@@ -308,7 +308,8 @@ ASM_NOTES = [
     f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
     f"6. Vtulki BK12 X/Z L={g.BK_SEAT}, korpus L={g.BK_L}; tortsy zapodlitso",
     "   so storony stopornoj gajki M12x1. Vtulki pokazany uslovno.",
-    f"   V kontse hoda perekrytie s gajkoj: X {g.X_SLEEVE_OVERLAP:g}; Z {g.Z_SLEEVE_OVERLAP:g} mm po modeli.",
+    "   Zazory X s golovkami K11: 3 do BF12, 10 do vtulki BK12.",
+    f"   Z: osevoe perekrytie {g.Z_SLEEVE_OVERLAP:g} mm po modeli.",
 ]
 
 
@@ -448,7 +449,8 @@ def sheet2(msp, ox):
     d.rect(0, 0, 200, H22)
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]
-    C = [(100 + sx * 12, v) for sx in (-1, 1) for v in (153, 177)]
+    bracket_center = g.X_NUT_FACE - 20
+    C = [(100 + bracket_center + sx * 12, v) for sx in (-1, 1) for v in (153, 177)]
     D = [(100 + sx * 23, 244.5) for sx in (-1, 1)]
     for u, v in A:
         cbore(d, u, v, 4.5, 8, mark=False)
@@ -470,7 +472,7 @@ def sheet2(msp, ox):
     hole_table(msp, ox + 515, 160, [
         ("A", "D4,5, tsek. D8 gl. 6 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
         ("B", "D4,5, tsek. D8 gl. 6 SZADI", 16, "+-62; +-88", "27; 53; 107; 133"),
-        ("C", "D6,6, tsek. D11 gl. 6,5 speredi", 4, "+-12", "153; 177"),
+        ("C", "D6,6, tsek. D11 gl. 6,5 speredi", 4, "-9; +15", "153; 177"),
         ("D", "M5 gl. 12 speredi (BK12 Z)", 2, "+-23", "244,5"),
         ("E", "M5 gl. 12 v verhnem tortse", 3, "0; +-25", f"po t. {Z_MOTOR_MOUNT:g}"),
     ], "Poz. 22: otverstiya. X - ot osi, Y - ot niza")
@@ -545,7 +547,7 @@ def sheet3(msp, ox):
     d.hole(65, 90, 9)
     d.msp.add_circle(d.P(65, 90), 7, dxfattribs={"layer": "Nevidimye"})
     for u in (10, 28):
-        for v in (28, 72):
+        for v in g.Y_BR_MOUNT_ROWS:
             d.hole(u, v, 6.6, mark=False)
     d.hdim(0, 91, 160, 30)
     d.hdim(0, 52, 160, 9)
@@ -559,12 +561,13 @@ def sheet3(msp, ox):
     d.vdim(43, 117, 0, -8)
     d.vdim(117, 143, 0, -8)
     d.vdim(0, 90, 0, -17)
-    d.vdim(0, 28, 91, 8)
-    d.vdim(28, 72, 91, 8)
+    row1, row2 = g.Y_BR_MOUNT_ROWS
+    d.vdim(0, row1, 91, 8)
+    d.vdim(row1, row2, 91, 8)
     d.vdim(0, 160, 91, 17)
     d.leader(78, 143, 22, 12, "8 otv. D4,5, tsek. D8 gl. 4,5 sverhu (K4)")
     d.leader(65, 90, 40, 6, "D9, tsek. D14 gl. 5 SNIZU (K3, DIN 7984)")
-    d.leader(28, 72, 30, -10, "4 otv. D6,6 (16.1, K12)")
+    d.leader(28, row2, 30, -10, "4 otv. D6,6 (16.1, K12)")
     text(msp, "vid sverhu, pravaya; pered - vnizu,", d.X(0), d.Y(-18), TS)
     text(msp, "vnutr. kromka - sleva; scheki 15 - tonko", d.X(0), d.Y(-23), TS)
     e = Det(msp, ox + 175, 360, 1)
@@ -609,9 +612,12 @@ def sheet3(msp, ox):
     d.leader(20, nut_axis, 30, -36, "D29 skvoz - posle frezerovki")
     text(msp, "vid speredi", d.X(0), d.Y(-46), TS)
     e = Det(msp, ox + 520, 420, 1)
-    poly(e, [(20, 0), (39, 0), (39, shelf_bottom), (60, shelf_bottom), (60, bracket_top),
-             (0, bracket_top), (0, shelf_bottom), (20, shelf_bottom)])
-    for u, sg in ((20, -1), (39, 1)):                    # угловые швы катет 5 под полкой
+    stem_front = g.Y_NUT_FACE - g.Y_BR_SHELF_START
+    stem_rear = stem_front + g.NUT_BR_T
+    poly(e, [(stem_front, 0), (stem_rear, 0), (stem_rear, shelf_bottom),
+             (60, shelf_bottom), (60, bracket_top), (0, bracket_top),
+             (0, shelf_bottom), (stem_front, shelf_bottom)])
+    for u, sg in ((stem_front, -1), (stem_rear, 1)):     # угловые швы катет 5 под полкой
         tri = [e.P(u, shelf_bottom), e.P(u + sg * 5, shelf_bottom), e.P(u, shelf_bottom - 5)]
         for a, b in zip(tri, tri[1:] + tri[:1]):
             line(msp, a, b)
@@ -619,14 +625,15 @@ def sheet3(msp, ox):
         h.paths.add_polyline_path(tri, is_closed=True)
     for v in (8, 52):
         vbore(e, v, shelf_bottom, bracket_top, 6)
-    hbore(e, 20, 39, nut_axis, 29)
+    hbore(e, stem_front, stem_rear, nut_axis, 29)
     e.line(30, 0, 30, shelf_bottom, "Tonkie")            # стык двух пластин стойки
     e.hdim(0, 60, bracket_top, 9)
-    e.hdim(20, 39, 0, -9, "19 +-0,1")
+    e.hdim(0, stem_front, 0, -9)
+    e.hdim(stem_front, stem_rear, 0, -9, "19 +-0,1")
     e.hdim(0, 8, bracket_top, 16)
     e.hdim(8, 52, bracket_top, 16)
-    e.leader(39, shelf_bottom - 3, 16, 10, "shov 5 s dvuh storon, po 34")
-    e.leader(39, 50, 14, -18, "4 otv. M5 po flantsu gajki (K11)")
+    e.leader(stem_rear, shelf_bottom - 3, 16, 10, "shov 5 s dvuh storon, po 34")
+    e.leader(stem_front, 50, 14, -18, "4 otv. M5 speredi po flantsu (K11)")
     text(msp, "vid sboku (pered - sleva)", e.X(0), e.Y(-46), TS)
     notes(msp, e.X(-80), e.Y(-53), [
         "4 otv. M6 skvoz v polke (K12): X 16; 34, Y 8; 52.",
@@ -634,26 +641,27 @@ def sheet3(msp, ox):
         f"(stupenka 6x{shelf_bottom - 72} vypilit do svarki), svarit paketom",
         "po dlinnym kromkam; polka - 60x34.",
         f"Posle svarki frezerovat: verh polki v t = {g.NUT_BR_SHELF},",
-        "ploskostnost 0,05; zadnyuyu gran (pod flanets) v",
+        "ploskostnost 0,05; perednyuyu gran (pod flanets) v",
         "t = 19, perpendikulyarno verhu 0,05/40; D29 ot",
-        "verha polki, os perpendikulyarna zadnej grani;",
-        "zatem rezby. Grunt/kraska, krome privalochnyh.",
+        "verha polki, os perpendikulyarna perednej grani;",
+        "flanets DFU1605-4 k BF12. Grunt/kraska, krome privalochnyh.",
     ], step=4.4)
 
     # ---- поз. 16.2: кронштейн гайки X ----
     d = Det(msp, ox + 640, 440, 1)
     d.title("Poz. 16.2  Kronshtejn gajki X, Al (kvadrat 40x40)   1 sht.   M 1:1", dv=62)
     d.rect(0, 0, 83, 40)
-    d.hole(59, 20, 28.5)
+    screw_axis = g.SADDLE_REAR + g.BEAM_D / 2
+    d.hole(screw_axis, 20, 28.5)
     for v in (8, 32):
         hbore(d, 0, 12, v, 5)
     d.hdim(0, 83, 40, 16)
-    d.hdim(0, 59, 40, 8)
+    d.hdim(0, screw_axis, 40, 8)
     d.vdim(0, 20, 83, 8)
     d.vdim(0, 40, 83, 16)
     d.vdim(0, 8, 0, -8)
     d.vdim(8, 32, 0, -8)
-    d.leader(59, 20, 6, -34, "D28,5 H8 skvoz; flanets - 4 otv. M5 (K11)")
+    d.leader(screw_axis, 20, 6, -34, "D28,5 H8 skvoz; flanets - 4 otv. M5 (K11)")
     text(msp, "vid sboku; sleva - k supportu 22", d.X(0), d.Y(-12), TS)
     e = Det(msp, ox + 650, 365, 1)
     e.rect(0, 0, 40, 40)
@@ -673,7 +681,7 @@ def sheet3(msp, ox):
             "vintami flantsa M5 naskvoz, D28,5 - v sbore.",
             "Tortsy frezerovat v razmer 83; gran k supportu i",
             "gran pod flanets - perpendikulyarno osi D28,5 <= 0,05.",
-            "Flanets gajki - lyskami vverh/vniz; M5 - po flantsu.")):
+            "Flanets k BK12, lyskami vverh/vniz; M5 po flantsu.")):
         text(msp, t_, e.X(60), e.Y(34 - k_ * 5), TS)
 
     # ---- поз. 16.3: кронштейн гайки Z ----

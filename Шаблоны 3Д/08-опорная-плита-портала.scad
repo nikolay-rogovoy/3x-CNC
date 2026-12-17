@@ -14,7 +14,7 @@ punch_tip_d = 1.6;
 plate = [91, 160];
 carriage_centers = [for (x = [52, 78], y = [17, 43, 117, 143]) [x, y]];
 post_center = [65, 90];
-bracket_centers = [for (x = [10, 28], y = [28, 72]) [x, y]];
+bracket_centers = [for (x = [10, 28], y = [16, 60]) [x, y]];
 right_centers = concat(carriage_centers, [post_center], bracket_centers);
 centers = left ? [for (p = right_centers) [plate.x - p.x, p.y]] : right_centers;
 

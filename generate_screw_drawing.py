@@ -2,15 +2,14 @@
 """Чертёж валов ШВП 1605 C7 под опоры BK12/BF12 (DXF для LibreCAD, A1, M 1:1).
 
 Три исполнения:
-  Y (поз. 9)  L1* = 403 мм, 2 шт.;
+  Y (поз. 9)  L1* = 413 мм, 2 шт.;
   X (поз. 20) L1* = 518 мм, 1 шт.;
   Z (поз. 23) L1* = 215 мм, 1 шт.
 
 Обработка концов принята по стандартному чертежу BK12-BF12 для ШВП 1605:
   BK12 (привод/муфта): D10h9(0/-0.036) x15; M12x1 x13; D12h8(0/-0.027) x42;
   BF12 (свободный):    D10h8(0/-0.022) x8; D9.5(-0.058), канавка b=1.2(+0.06);
-                       общая длина конца 12.
-  L = L1* - 82 (тело D16 с шагом 5).
+                       общая длина конца 19 для Y, 24 для X.
 
 Запуск: ~/.venvs/cad/bin/python generate_screw_drawing.py
 """
@@ -24,7 +23,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-from generate_drawing import SCREW_X_L
+from generate_drawing import BF_BEARING_W, SCREW_X, SCREW_X_L, SCREW_Y, SCREW_Y_L, X_BF_SHOULDER, Y_BF_SHOULDER
 
 OUT = Path(__file__).resolve().parent / "чертёж-швп"
 
@@ -34,10 +33,10 @@ TS = 2.5                     # мелкий текст
 DIMTXT = 2.8
 
 SHAFTS = [
-    # (имя, позиция, L1*, кол-во, есть ли конец BF12)
-    ("Y", "9", 403.0, 2, True),
-    ("X", "20", SCREW_X_L, 1, True),
-    ("Z", "23", 215.0, 1, False),   # ось Z: только BK12, винт консольный
+    # (имя, позиция, L1*, кол-во, длина конца BF12)
+    ("Y", "9", SCREW_Y_L, 2, Y_BF_SHOULDER - SCREW_Y[0]),
+    ("X", "20", SCREW_X_L, 1, X_BF_SHOULDER - SCREW_X[0]),
+    ("Z", "23", 215.0, 1, 0),   # ось Z: только BK12, винт консольный
 ]
 
 TRANSLIT = dict(zip("абвгдезиклмнопрстуфхцыэ",
@@ -132,10 +131,10 @@ def callout(msp, x, y, tx, ty, s, h=2.9):
     text(msp, s, tx, ty + 0.8, h, layer="Tekst")
 
 
-def draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=True):
+def draw_shaft(msp, x0, cy, L1, name, pos, qty, bf_end):
     """Один вал ШВП 1605, вид сбоку, ось вдоль X."""
-    lbody = L1 - (82.0 if has_bf else 70.0)
-    xe = x0 + L1
+    lbody = L1 - 70 - bf_end
+    shoulder = L1 - bf_end
 
     def X(u):
         return x0 + u
@@ -146,12 +145,13 @@ def draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=True):
         (15.0, 5.0), (15.0, 6.0),               # уступ под M12
         (70.0, 6.0), (70.0, 8.0),               # шейка D12 -> тело D16
     ]
-    if has_bf:
+    if bf_end:
+        groove = shoulder + BF_BEARING_W
         r_top += [
-            (L1 - 12.0, 8.0), (L1 - 12.0, 5.0), # плечо перед BF12, D10
-            (L1 - 4.0, 5.0), (L1 - 4.0, 4.75),  # канавка D9,5
-            (L1 - 2.8, 4.75),
-            (L1 - 0.75, 4.75), (L1, 4.0),       # фаска торца BF12
+            (shoulder, 8.0), (shoulder, 5.0),     # плечо перед BF12, D10
+            (groove, 5.0), (groove, 4.75),        # канавка D9,5
+            (groove + 1.2, 4.75), (groove + 1.2, 5.0),
+            (L1 - 1.0, 5.0), (L1, 4.0),
         ]
         end_r = 4.0
     else:
@@ -171,7 +171,7 @@ def draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=True):
     line(msp, (X(28), cy - 6), (X(28), cy + 6), "Tonkie")
 
     # Винтовая дорожка D16, шаг 5: условный зигзаг в теле винта.
-    body_end = L1 - (12.0 if has_bf else 1.0)
+    body_end = shoulder if bf_end else L1 - 1.0
     for sign in (1, -1):
         pts = []
         u = 70.0
@@ -197,10 +197,10 @@ def draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=True):
     callout(msp, X(21), cy + 6, X(18), cy + 20.5, "M12x1-6g x13")
     callout(msp, X(49), cy + 6, X(45), cy + 11.5, "D12h8(0/-0,027) x42")
     callout(msp, X(104), cy + 8, X(100), cy + 20.5, "D16*, P=5")
-    if has_bf:
-        callout(msp, X(L1 - 2), cy + 4, X(L1 + 4), cy + 10.5,
-                "BF12: D10h8(0/-0,022) x8", h=2.7)
-        text(msp, "D9,5(-0,058), b=1,2(+0,06); L=12",
+    if bf_end:
+        callout(msp, X(groove), cy + 4.75, X(L1 + 4), cy + 10.5,
+                "BF12: D10h8; do kanavki 8 ot ustupa", h=2.7)
+        text(msp, "Kanavka D9,5(-0,058), b=1,2(+0,06)",
              X(L1 + 4), cy + 5.0, h=2.7)
     else:
         callout(msp, X(L1 - 0.5), cy + 8, X(L1 + 4), cy + 10.5,
@@ -214,8 +214,8 @@ def draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=True):
     dimh(msp, X(15), X(28), cy - 6, cy - 6, chain_y, "13")
     dimh(msp, X(28), X(70), cy - 6, cy - 6, chain_y, "42")
     dimh(msp, X(70), X(body_end), cy - 8, cy - 8, chain_y, f"L={lbody:g}")
-    if has_bf:
-        dimh(msp, X(body_end), X(L1), cy - 5, cy - 4.75, chain_y, "12")
+    if bf_end:
+        dimh(msp, X(body_end), X(L1), cy - 5, cy - 4, chain_y, f"{bf_end:g}")
     dimh(msp, X(0), X(L1), cy - 4, cy - 4, cy - 41.0, f"L1*={L1:g}")
 
 
@@ -236,7 +236,7 @@ def draw_frame(msp):
     ]:
         line(msp, a, b, "Ramka")
     text(msp, "Валы ШВП 1605 C7 (BK12/BF12)", bx + 5, by + h * 0.67, h=4.0)
-    text(msp, f"L1* 403 (2), {SCREW_X_L:g} (1), 215 (1); гайка DFU1605 C7",
+    text(msp, f"L1* {SCREW_Y_L:g} (2), {SCREW_X_L:g} (1), 215 (1); ШВП 1605 C7",
          bx + 5, by + h * 0.2, h=2.8)
     text(msp, "Масштаб", x1 - 57, by + h * 0.31, h=2.5)
     text(msp, "1:1", x1 - 57, by + h * 0.09, h=3.2)
@@ -246,12 +246,11 @@ def draw_frame(msp):
 
 def draw_table(msp, x0, ytop, title):
     cols = [0.0, 50.0, 88.0, 120.0, 160.0]
-    rows = [
-        ("Вал", "L1*, мм", "L, мм", "Кол-во"),
-        ("Y (поз. 9)", "403", "321", "2"),
-        ("X (поз. 20)", f"{SCREW_X_L:g}", f"{SCREW_X_L - 82:g}", "1"),
-        ("Z (поз. 23)", "215", "145", "1*"),
-    ]
+    rows = [("Вал", "L1*, мм", "L, мм", "Кол-во")]
+    rows.extend(
+        (f"{axis} (поз. {pos})", f"{length:g}", f"{length - 70 - bf_end:g}", f"{qty}{'' if bf_end else '*'}")
+        for axis, pos, length, qty, bf_end in SHAFTS
+    )
     rh = 9.0
     text(msp, title, x0, ytop + 13.0, h=3.5)
     n = len(rows) + 1
@@ -271,14 +270,14 @@ def draw_notes(msp):
     lines = [
         "ТЕХНИЧЕСКИЕ ТРЕБОВАНИЯ:",
         "1. Размеры в мм. Материал: прокат ШВП 1605, C7, D16, шаг 5. Изготовить 4 винта по данному чертежу.",
-        "2. Валы Y и X: концы BK12 + BF12 (размеры смотри на валу Y). Вал Z*: только BK12, второй конец свободный (без BF12).",
+        "2. Валы Y и X: концы BK12 + BF12. Вал Z*: только BK12, второй конец свободный (без BF12).",
         "3. Конец BK12 (привод/муфта): D10h9(0/-0,036) x15; M12x1 x13; D12h8(0/-0,027) x42.",
-        "4. Конец BF12 (свободный, Y и X): D10h8(0/-0,022) x8; D9,5(-0,058), канавка b=1,2(+0,06) под стопорное кольцо; длина конца 12.",
-        f"5. L = L1* - 82 для Y и X (321 / {SCREW_X_L - 82:g}); для Z L = L1* - 70 = 145 (свободный конец без обработки). Допуск на L1* ±0,5 мм.",
+        "4. Конец BF12: D10h8(0/-0,022); от уступа до канавки 8 по подшипнику 6000. Канавку сверить со стопорным кольцом.",
+        "5. L = L1* - 70 - длина свободного конца (19 для Y, 24 для X, 0 для Z). Допуск на L1* ±0,5 мм.",
         "6. Фаски 1x45° на концах; острые кромки притупить; центровые отверстия по торцам. У вала Z ход ограничить, чтобы гайка не сходила с винта.",
         "7. Биение посадочных шеек и хвостовика D10 относительно оси винта — не более 0,02 мм.",
         "8. При токарной обработке не зажимать за рабочую резьбу; защищать дорожки качения от повреждений.",
-        "9. Гайка: DFU1605 C7, двойная, L=100, D=28 — 4 шт.; окончательная подгонка после установки опор.",
+        "9. X и Y: DFU1605-4 C7, L=100, фланец t=10, D=28 — 3 шт.; для Z: DFU1605 C7, L=100, D=28 — 1 шт.",
         "10. Размеры концов и гайки сверить с паспортами опор BK12/BF12 и гайки DFU1605 до запуска в производство.",
     ]
     x = 32.0
@@ -296,8 +295,8 @@ def main():
     # Три вала; шаг строк 120 мм.
     ys = [515.0, 395.0, 275.0]
     x0 = 160.0
-    for cy, (name, pos, L1, qty, has_bf) in zip(ys, SHAFTS):
-        draw_shaft(msp, x0, cy, L1, name, pos, qty, has_bf=has_bf)
+    for cy, (name, pos, L1, qty, bf_end) in zip(ys, SHAFTS):
+        draw_shaft(msp, x0, cy, L1, name, pos, qty, bf_end)
 
     draw_table(msp, 665.0, 555.0, "СПЕЦИФИКАЦИЯ ВАЛОВ")
     draw_notes(msp)
