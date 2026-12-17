@@ -7,9 +7,9 @@ edge = false;
 punch_tip_d = 1.6;
 
 /* [Скрытые параметры] */
-centers = [[32.5, 7], [32.5, 53], [10, 15], [10, 45], [32.5, 30]];
+centers = [[28.5, 7], [28.5, 53], [10, 15], [10, 45], [32.5, 30]];
 
 if (edge)
     aluminum_jig([60, 10], [[22, 5], [38, 5]], "19.1 E", [51, 5], punch_tip_d);
 else
-    aluminum_jig([81, 60], centers, "19.1 TOP", [57, 30], punch_tip_d);
+    aluminum_jig([85, 60], centers, "19.1 TOP", [57, 30], punch_tip_d);

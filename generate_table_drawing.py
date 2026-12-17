@@ -387,9 +387,9 @@ ASM_NOTES = [
     "   K10 sverit s pokupnymi do sverlovki plit.",
     "7. Dlina K10: konets ne vyhodit iz plity 32",
     "   (<= 6 mm rezby), inache upretsya v profil.",
-    f"8. Vtulki BK12 Y L={g.BK_SEAT}, korpus L={g.BK_L}; tortsy",
-    "   zapodlitso so storony stopornoj gajki M12x1.",
-    "   Vtulki uslovno. Zazory s gajkoj i golovkami: po 6,5 mm.",
+    "8. BK12 Y ot ustupa vala: opora 30, stopornaya gajka 12.",
+    "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
+    "   Zazory s golovkami: 6,5 do BF12, 19,5 do korpusa BK12.",
 ]
 
 

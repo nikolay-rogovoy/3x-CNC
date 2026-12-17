@@ -163,7 +163,7 @@ def draw_assembly(msp):
     L = lambda y, z: (SX - y / k, SY + z / k)
     # --- размеры: вид спереди ---
     motor_end = F(g.X_MOTOR_FACE + g.MOTOR_L, 0)[0]
-    dimh(msp, F(g.SCREW_X[0], 0)[0], motor_end, F(0, 129)[1], FY - 14, k, "616 (bez krepezha)")
+    dimh(msp, F(-246, 0)[0], motor_end, F(0, 129)[1], FY - 14, k, "612 (bez krepezha)")
     dimh(msp, F(-220, 0)[0], F(220, 0)[0], F(0, 116)[1], FY - 7, k, "440 (osi relsov Y)")
     dimh(msp, F(-240, 0)[0], F(240, 0)[0], F(0, 370)[1], FY + 640 / k - 12, k)
     dimv(msp, F(0, 0)[1], F(0, 129)[1], F(-246, 0)[0], F(-246, 0)[0] - 8, k)
@@ -306,9 +306,9 @@ ASM_NOTES = [
     "   shpindel) sverit do sverlovki.",
     "5. U motora Z proverit zahvat vala muftoj po ee pasportu;",
     f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
-    f"6. Vtulki BK12 X/Z L={g.BK_SEAT}, korpus L={g.BK_L}; tortsy zapodlitso",
-    "   so storony stopornoj gajki M12x1. Vtulki pokazany uslovno.",
-    "   Zazory X s golovkami K11: 3 do BF12, 10 do vtulki BK12.",
+    "6. BK12 X ot ustupa vala: opora 30, stopornaya gajka 12.",
+    "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
+    "   Zazory X s golovkami K11: 3 do BF12, 23 do korpusa BK12.",
     f"   Z: osevoe perekrytie {g.Z_SLEEVE_OVERLAP:g} mm po modeli.",
 ]
 
@@ -724,7 +724,7 @@ def sheet3(msp, ox):
     d.title("Poz. 19.1  Plita BK12 X, D16T 10   1 sht.   M 1:1", dv=88)
     d.rect(0, 0, 85, 60)
     for v in (7, 53):
-        d.hole(32.5, v, 5, thread=True)
+        d.hole(g.X_BK_MOUNT, v, 5, thread=True)
     for u, v in ((10, 15), (10, 45), (32.5, 30)):
         cbore(d, u, v, 5.5, 10.4, mark=False)
     for v in (22, 38):
@@ -732,15 +732,16 @@ def sheet3(msp, ox):
     d.hdim(0, 85, 60, 18)
     d.hdim(0, 10, 60, 9)
     d.hdim(0, 32.5, 0, -9)
+    d.hdim(0, g.X_BK_MOUNT, 60, 27)
     d.vdim(0, 7, 0, -8)
     d.vdim(7, 53, 0, -8)
     d.vdim(15, 45, 85, 8)
     d.vdim(22, 38, 85, 16)
     d.vdim(0, 60, 85, 24)
-    d.leader(32.5, 53, 30, 18, "2 otv. M5 skvoz (BK12)")
+    d.leader(g.X_BK_MOUNT, 53, 30, 18, "2 otv. M5 skvoz (BK12)")
     d.leader(10, 15, -6, -22, "3 otv. D5,5 zenk. D10,4 (K7)")
     d.leader(79, 22, 10, -26, "2 otv. M5 gl. 12 v tortse (19.3)")
-    text(msp, "BK12 os - po u = 32,5; levyj kraj - k tsentru", d.X(0), d.Y(-32), TS)
+    text(msp, f"Krepezh BK12: u = {g.X_BK_MOUNT:g}; levyj kraj - k tsentru", d.X(0), d.Y(-32), TS)
 
     # ---- поз. 19.2 ----
     d = Det(msp, ox + 360, 205, 1)
