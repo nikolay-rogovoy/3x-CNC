@@ -231,7 +231,7 @@ ASM_BOM = [
     ("9", "Gajka SHVP Y DFU1605 (vint - chert. bazy)", "", 2, "pokup."),
     ("10", "Opora BK12 (X, Z)", "", 2, "pokup."),
     ("11", "Opora BF12 (X)", "", 1, "pokup."),
-    ("12", "Mufta 6,35x10 (X, Z)", "D25x30", 2, "pokup."),
+    ("12", "Mufta 8x10 (X, Z)", "D25x30", 2, "pokup."),
     ("13", "Motor NEMA 23, 76 mm (X, Z)", "", 2, "pokup."),
     ("14", "Stojka, profil 40x80 paz 8", "L=232,5", 2, "list 2"),
     ("15", "Scheka, stal", "160x100x6", 4, "list 3"),
