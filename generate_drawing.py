@@ -53,6 +53,14 @@ GANTRY_PLATE_T = 9         # опорная плита портала (поз. 8
 NUT_BR_H, NUT_BR_T, NUT_BR_SHELF = 106, 19, 8  # кронштейн 16.1: высота, стойка, полка (после фрезеровки)
 X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
+X_BK_FACE = BEAM_LEN / 2   # торец BK12 со стороны стопорной гайки
+X_BK_SEAT, X_BK_THREAD, X_BK_STUB = 42, 13, 15
+X_COUPLING = (X_BK_FACE + X_BK_THREAD, X_BK_FACE + X_BK_THREAD + 30)
+X_MOTOR_FACE = X_COUPLING[1] + 7
+SCREW_X = (-250, X_COUPLING[0] + X_BK_STUB)
+SCREW_X_L = SCREW_X[1] - SCREW_X[0]
+X_SLEEVE_START = X_BK_FACE - X_BK_SEAT
+X_SLEEVE_OVERLAP = (WORK_X + NUT_L) / 2 - X_SLEEVE_START
 SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
 SADDLE_Z0, SADDLE_Z1 = 240, 537
 Z_MOTOR_PLATE_T = 10        # поз. 19.4, Д16Т
@@ -205,11 +213,14 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False):
     a(P(19.2, "плита BF X", "Uzly", "gantry", (-240, -200), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
     a(P(19.1, "плита BK X", "Uzly", "gantry", (195, 280), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
     a(P(11, "BF12 X", "Uzly", "gantry", (-240, -220), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
-    a(P(10, "BK12 X", "Uzly", "gantry", (215, 240), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
-    a(cyl(20, "винт X", "SHVP", "gantry", "x", x_axis_y, x_axis_z, SCREW_R, -250, 270))
-    a(cyl(12, "муфта X", "Privod", "gantry", "x", x_axis_y, x_axis_z, 12.5, 253, 283))
-    a(P(19.3, "плита мотора X", "Uzly", "gantry", (280, 290), (x_axis_y - 30, x_axis_y + 30), (top - 15, top + 70)))
-    a(P(13, "мотор X", "Privod", "gantry", (290, 290 + MOTOR_L), (x_axis_y - MOTOR / 2, x_axis_y + MOTOR / 2), (x_axis_z - MOTOR / 2, x_axis_z + MOTOR / 2)))
+    a(P(10, "BK12 X", "Uzly", "gantry", (X_BK_FACE - BK_L, X_BK_FACE), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
+    a(cyl(20, "винт X", "SHVP", "gantry", "x", x_axis_y, x_axis_z, SCREW_R, SCREW_X[0], X_SLEEVE_START))
+    a(cyl(20, "винт X", "SHVP", "gantry", "x", x_axis_y, x_axis_z, 6, X_SLEEVE_START, X_BK_FACE, True))
+    a(cyl(20, "винт X", "SHVP", "gantry", "x", x_axis_y, x_axis_z, 6, X_BK_FACE, X_COUPLING[0]))
+    a(cyl(20, "винт X", "SHVP", "gantry", "x", x_axis_y, x_axis_z, 5, X_COUPLING[0], SCREW_X[1], True))
+    a(cyl(12, "муфта X", "Privod", "gantry", "x", x_axis_y, x_axis_z, 12.5, *X_COUPLING))
+    a(P(19.3, "плита мотора X", "Uzly", "gantry", (X_MOTOR_FACE - 10, X_MOTOR_FACE), (x_axis_y - 30, x_axis_y + 30), (top - 15, top + 70)))
+    a(P(13, "мотор X", "Privod", "gantry", (X_MOTOR_FACE, X_MOTOR_FACE + MOTOR_L), (x_axis_y - MOTOR / 2, x_axis_y + MOTOR / 2), (x_axis_z - MOTOR / 2, x_axis_z + MOTOR / 2)))
     # ---------- Суппорт X ----------
     sr = bf - SADDLE_REAR               # тыл суппорта
     sf = sr - SADDLE_T                  # лицо суппорта
@@ -453,6 +464,19 @@ def draw_view(msp, parts, view, views=None, clip=None):
                     pos = b
 
 
+def draw_x_bk_sleeve(msp, parts, views):
+    """Условный контур втулки на видах вдоль оси вала: наружный диаметр не задан."""
+    bk = next(p for p in parts if p.name == "BK12 X")
+    radius = 9
+    for view, center in (("front", bk.z[0] + BKF_CH), ("top", sum(bk.y) / 2)):
+        project = views[view][2]
+        for v in (center - radius, center + radius):
+            msp.add_line(project(X_SLEEVE_START, v), project(bk.x[0], v), dxfattribs={"layer": "Uzly"})
+            msp.add_line(project(bk.x[0], v), project(X_BK_FACE, v), dxfattribs={"layer": "Nevidimye"})
+        msp.add_line(project(X_SLEEVE_START, center - radius), project(X_SLEEVE_START, center + radius),
+                     dxfattribs={"layer": "Uzly"})
+
+
 def setup_doc():
     doc = ezdxf.new("R2013", setup=True)
     doc.header["$INSUNITS"] = 4
@@ -565,7 +589,7 @@ BOM = [
     (17, "Балка X, труба 100×50×4", f"L={BEAM_LEN}", 1, "сталь Ст3"),
     (18, "Рельс HGR15, ось X", f"L={X_RAIL_L}", 2, ""),
     (19, "Плиты BK/BF X и моторов X, Z", "", 4, "19.1-19.4"),
-    (20, "ШВП DFU1605 C7, ось X", "L≈520", 1, "преднатяг"),
+    (20, "ШВП DFU1605 C7, ось X", f"L={SCREW_X_L:g}", 1, "преднатяг"),
     (21, "Каретка HGH15CA, ось X", "", 4, "шаг 80"),
     (22, "Суппорт X", f"{SADDLE_W}×{SADDLE_Z1 - SADDLE_Z0}×{SADDLE_T}", 1, "Al"),
     (23, "ШВП DFU1605 C7, ось Z", "L≈215", 1, "без BF12"),
@@ -592,6 +616,8 @@ NOTES = [
     "7. Длины рельсов и винтов — под заказ, в размер.",
     "8. Размеры покупных узлов сверить до изготовления кронштейнов:",
     "    шпиндель, гайка DFU1605, каретка HGH15CA.",
+    f"9. Втулка BK12 X L={X_BK_SEAT}, показана условно.",
+    f"    При X=+{WORK_X / 2:g} осевое перекрытие с гайкой {X_SLEEVE_OVERLAP:g} мм.",
 ]
 
 
@@ -645,6 +671,7 @@ def main():
     msp = doc.modelspace()
     for v in VIEWS:
         draw_view(msp, parts, v)
+    draw_x_bk_sleeve(msp, parts, VIEWS)
 
     fx, fz = FRONT
     tx, ty = TOP
@@ -675,7 +702,7 @@ def main():
                 msp.add_circle((tx + hx, ty + hy), 3.2, dxfattribs={"layer": "Stol"})
 
     # --- Размеры: вид сверху ---
-    overall_x1 = 290 + MOTOR_L
+    overall_x1 = X_MOTOR_FACE + MOTOR_L
     overall_y1 = MOTOR_Y0 + MOTOR_L
     dim_h(msp, tx - 240, tx + 240, ty - PLATE_T, ty - 28)
     dim_h(msp, tx - WORK_X / 2, tx + WORK_X / 2, ty + TABLE_Y0, ty - 56, "300 (поле X)")
@@ -741,7 +768,8 @@ def main():
     ax.set_xlim(0, SHEET_W)
     ax.set_ylim(0, SHEET_H)
     fig.savefig(OUT.with_suffix(".pdf"))
-    print(f"Столкновений нет. Запас хода рельсов: X {strokes[0]:.1f}, Y {strokes[1]:.1f}, Z {strokes[2]:.1f} мм")
+    print(f"Проверка корпусов пройдена. Запас хода рельсов: X {strokes[0]:.1f}, Y {strokes[1]:.1f}, Z {strokes[2]:.1f} мм")
+    print(f"Втулка BK12 X: при X=+{WORK_X / 2:g} осевое перекрытие с габаритом гайки {X_SLEEVE_OVERLAP:g} мм")
     print(f"Вылет инструмента от центра плиты gantry: {TOOL_OFFSET:.1f} мм")
     print(f"Габарит: X {246 + overall_x1}, Y {overall_y1 + PLATE_T}, Z {MACHINE_HEIGHT}")
 

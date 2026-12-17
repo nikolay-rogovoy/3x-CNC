@@ -96,6 +96,7 @@ def draw_assembly(msp):
     rails_y = [p for p in allp if p.name in ("рельс Y", "полоса") and p.y[1] > -90 and p.y[0] < 90]
     for v in ("front", "top", "side"):
         g.draw_view(msp, parts + rails_y, v, vw)
+    g.draw_x_bk_sleeve(msp, parts, vw)
 
     # --- разрез B-B по оси инструмента (x = 0), смотреть слева ---
     sec, cut = [], []
@@ -162,14 +163,15 @@ def draw_assembly(msp):
     T = lambda x, y: (TX + x / k, TY + y / k)
     L = lambda y, z: (SX - y / k, SY + z / k)
     # --- размеры: вид спереди ---
-    dimh(msp, F(-246, 0)[0], F(290 + g.MOTOR_L, 0)[0], F(0, 129)[1], FY - 14, k)
+    motor_end = F(g.X_MOTOR_FACE + g.MOTOR_L, 0)[0]
+    dimh(msp, F(-246, 0)[0], motor_end, F(0, 129)[1], FY - 14, k)
     dimh(msp, F(-220, 0)[0], F(220, 0)[0], F(0, 116)[1], FY - 7, k, "440 (osi relsov Y)")
     dimh(msp, F(-240, 0)[0], F(240, 0)[0], F(0, 370)[1], FY + 640 / k - 12, k)
     dimv(msp, F(0, 0)[1], F(0, 129)[1], F(-246, 0)[0], F(-246, 0)[0] - 8, k)
     dimv(msp, F(0, 0)[1], F(0, 270)[1], F(-246, 0)[0], F(-246, 0)[0] - 16, k)
     dimv(msp, F(0, 0)[1], F(0, 370)[1], F(-246, 0)[0], F(-246, 0)[0] - 24, k)
     zx = g.BEAM_Z0 + g.BEAM_H + 10 + g.BKF_CH
-    dimv(msp, F(0, 370)[1], F(0, zx)[1], F(290 + g.MOTOR_L, 0)[0], F(290 + g.MOTOR_L, 0)[0] + 8, k)
+    dimv(msp, F(0, 370)[1], F(0, zx)[1], motor_end, motor_end + 8, k)
     dimv(msp, F(0, 0)[1], F(0, g.MACHINE_HEIGHT)[1], F(-246, 0)[0], F(-246, 0)[0] - 32, k)
     dimh(msp, F(-g.Z_RAIL_DX, 0)[0], F(g.Z_RAIL_DX, 0)[0], F(0, 200)[1], FY + 105 / k - 2, k, "150 (osi relsov Z)")
     # --- размеры: вид сверху ---
@@ -244,7 +246,7 @@ ASM_BOM = [
     ("19.2", "Plita BF12 X, D16T", "40x60x10", 1, "list 3"),
     ("19.3", "Plita motora X, D16T", "60x85x10", 1, "list 3"),
     ("19.4", "Plita motora Z, D16T", f"70x80x{g.Z_MOTOR_PLATE_T}", 1, "list 3"),
-    ("20", "SHVP DFU1605 C7 (os X)", "L~520", 1, "pokup."),
+    ("20", "SHVP DFU1605 C7 (os X)", f"L={g.SCREW_X_L:g}", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
     ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x{g.SADDLE_Z1 - g.SADDLE_Z0:g}x{g.SADDLE_T}", 1, "list 2"),
     ("23", "SHVP DFU1605 C7 (os Z)", "L~215", 1, "pokup."),
@@ -305,6 +307,9 @@ ASM_NOTES = [
     "   shpindel) sverit do sverlovki.",
     "5. U motora Z proverit zahvat vala muftoj po ee pasportu;",
     f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
+    f"6. Vtulka BK12 X L={g.X_BK_SEAT}, korpus L={g.BK_L}; tortsy zapodlitso",
+    "   so storony stopornoj gajki M12x1. Vtulka pokazana uslovno.",
+    f"   Pri X=+{g.WORK_X / 2:g} osevoe perekrytie s gajkoj {g.X_SLEEVE_OVERLAP:g} mm po modeli.",
 ]
 
 
