@@ -72,11 +72,11 @@ SCREW_X = (X_BF_SHOULDER - BF_END, X_COUPLING[0] + BK_STUB)
 SCREW_X_L = SCREW_X[1] - SCREW_X[0]
 X_NUT_FACE = 23           # правая грань кронштейна относительно оси суппорта
 SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
-SADDLE_Z0, SADDLE_Z1 = 240, 537
+SADDLE_Z0 = 240
 Z_MOTOR_PLATE_T = 10        # поз. 19.4, Д16Т
-Z_MOTOR_Z0 = SADDLE_Z1 + Z_MOTOR_PLATE_T
-MACHINE_HEIGHT = Z_MOTOR_Z0 + MOTOR_L
+Z_MOTOR_GAP = 7             # от муфты до привалочной плоскости мотора
 ZPLATE_T, ZPLATE_W, ZPLATE_L = 18, 180, 240
+ZPLATE_FROM_TIP = 38        # низ плиты относительно кончика инструмента
 Z_RAIL_L, Z_RAIL_DX = 220, 75   # рельсы Z ±75: винты кареток X не закрыты каретками Z
 YD80_W, YD80_D, YD80_L = 136, 105, 120
 YD80_RADIUS, YD80_FOOT_T, YD80_AXIS = 52, 15, YD80_D - 52
@@ -92,10 +92,6 @@ TABLE_TOP = BASE_TOP + TABLE_PLATE_T + TABLE_MDF_T + SPOILBOARD_FINISH_T
 UPRIGHT_D = 80
 UPRIGHT_SHIFT = 30          # стойка смещена назад: балка ближе к центру кареток Y
 Z_CAR_C = 320               # центр пакета кареток Z
-Z_BK_THREAD_START = 497
-Z_COUPLING = (Z_BK_THREAD_START + BK_THREAD, Z_BK_THREAD_START + BK_THREAD + 30)
-BK_Z0 = Z_COUPLING[0] - BK_LOCKNUT - BK_BODY
-Z_BK_MOUNT = BK_Z0 + BK_L / 2 - SADDLE_Z0
 Y_AXIS_X = 169              # ось винта Y: BK/BF стоят на плите 6 мм на внутренней грани лонжерона
 Y_AXIS_Z = 47
 BEAM_X0, BEAM_X1 = 104, 144 # балки стола (ось ±124)
@@ -120,9 +116,18 @@ SADDLE_FRONT = SADDLE_REAR + SADDLE_T            # передняя грань �
 TOOL_FROM_SADDLE = CAR_H + ZPLATE_T + YD80_AXIS
 TOOL_OFFSET = BF + SADDLE_FRONT + TOOL_FROM_SADDLE
 Z_LOW = TABLE_TOP           # кончик инструмента на столе
-Z_NUT_TOP = Z_LOW + 38 + ZPLATE_L
-Z_BK_OVERLAP = Z_NUT_TOP + WORK_Z - BK_Z0
-Z_BK_HEAD_OVERLAP = Z_BK_OVERLAP + K11_HEAD_H
+Z_NUT_TOP = Z_LOW + ZPLATE_FROM_TIP + ZPLATE_L
+Z_BK_GAP = 3               # зазор от головок винтов фланца при полном ходе
+BK_Z0 = Z_NUT_TOP + WORK_Z + K11_HEAD_H + Z_BK_GAP
+Z_BK_MOUNT = BK_Z0 + BK_L / 2 - SADDLE_Z0
+Z_BK_THREAD_START = BK_Z0 + BK_SEAT
+Z_COUPLING = (Z_BK_THREAD_START + BK_THREAD, Z_BK_THREAD_START + BK_THREAD + 30)
+SCREW_Z = (Z_NUT_TOP - NUT_L, Z_COUPLING[0] + BK_STUB)
+SCREW_Z_L = SCREW_Z[1] - SCREW_Z[0]
+Z_MOTOR_Z0 = Z_COUPLING[1] + Z_MOTOR_GAP
+SADDLE_Z1 = Z_MOTOR_Z0 - Z_MOTOR_PLATE_T
+MACHINE_HEIGHT = Z_MOTOR_Z0 + MOTOR_L
+Z_WINDOW_GAP = SCREW_Z[0] - (Z_LOW + ZPLATE_FROM_TIP + WINDOW_Z0 + WORK_Z)
 
 
 @dataclass
@@ -280,7 +285,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         (x_axis_z - FLANGE_FLAT, x_axis_z + FLANGE_FLAT)))
     zaxis_y = sf - BKF_CH
     a(P(10, "BK12 Z", "Uzly", "saddle", (tx - 30, tx + 30), (sf - BKF_H, sf), (BK_Z0, BK_Z0 + BK_BODY)))
-    parts.extend(supported_screw(23, "saddle", "z", tx, zaxis_y, Z_NUT_TOP - NUT_L, Z_BK_THREAD_START,
+    parts.extend(supported_screw(23, "saddle", "z", tx, zaxis_y, SCREW_Z[0], Z_BK_THREAD_START,
                                  sleeves=sleeves))
     a(cyl(12, "муфта Z", "Privod", "saddle", "z", tx, zaxis_y, 12.5, *Z_COUPLING))
     a(P(19.4, "плита мотора Z", "Uzly", "saddle", (tx - 35, tx + 35), (sf - 60, sf + 20), (SADDLE_Z1, Z_MOTOR_Z0)))
@@ -290,7 +295,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         a(P(25, "каретка Z", "Uzly", "saddle", (tx + sx * Z_RAIL_DX - CAR_W / 2, tx + sx * Z_RAIL_DX + CAR_W / 2), (sf - CAR_H + 4, sf), (zc + dz - CAR_L / 2, zc + dz + CAR_L / 2)))
     # ---------- Голова Z ----------
     nose = z + STICKOUT
-    pz0 = z + 38                        # низ плиты Z
+    pz0 = z + ZPLATE_FROM_TIP
     zr = sf - CAR_H                     # тыл плиты Z
     zf = zr - ZPLATE_T                  # лицо плиты Z
     a(P(26, "плита Z низ", "Golova", "head", (tx - ZPLATE_W / 2, tx + ZPLATE_W / 2), (zf, zr), (pz0, pz0 + WINDOW_Z0)))
@@ -359,21 +364,20 @@ def xy_clearances():
 
 
 def check_collisions():
-    """Проверка крайних положений X/Y и диапазона Z до известного упора."""
+    """Проверка крайних положений рабочего поля X/Y/Z."""
     (x_left, x_right), (y_front, y_rear) = xy_clearances()
     y_front_reserve, y_rear_reserve = 3, 5
-    holder_from_nose = 38 + YD80_Z0 - STICKOUT
+    holder_from_nose = ZPLATE_FROM_TIP + YD80_Z0 - STICKOUT
     assert SPINDLE_SEAT_START <= holder_from_nose
     assert holder_from_nose + YD80_L <= SPINDLE_SEAT_START + SPINDLE_SEAT_L
+    assert Z_WINDOW_GAP > 0, "При полном ходе торец винта Z упирается в дно окна"
     assert x_left > 2 and x_right > 9 and y_front > y_front_reserve and y_rear > y_rear_reserve, \
         "Недостаточный осевой зазор гаек X/Y"
     problems = set()
     positions = itertools.product(
         (-WORK_X / 2 - 2, WORK_X / 2 + 9),
         (TABLE_Y0 - y_front_reserve, TABLE_Y0 + WORK_Y + y_rear_reserve),
-        # Проектные 60 мм пока пересекают BK12; оставляем 1 мм до
-        # осевого габарита головок K11 при проверке остальных корпусов.
-        (0, min(WORK_Z, BK_Z0 - Z_NUT_TOP - K11_HEAD_H - 1)),
+        (0, WORK_Z),
     )
     for tx, ty, tz in positions:
         parts = build(tx, ty, tz)
@@ -389,7 +393,7 @@ def check_collisions():
             print("СТОЛКНОВЕНИЕ:", p)
         raise SystemExit(f"Найдено столкновений: {len(problems)} — чертёж не создан")
     # Рельс должен оставаться под каретками
-    rail_z = (Z_LOW + 38 + 10, Z_LOW + 38 + 10 + Z_RAIL_L)
+    rail_z = (Z_LOW + ZPLATE_FROM_TIP + 10, Z_LOW + ZPLATE_FROM_TIP + 10 + Z_RAIL_L)
     assert rail_z[0] + WORK_Z <= Z_CAR_C - 40 - CAR_L / 2 and rail_z[1] >= Z_CAR_C + 40 + CAR_L / 2, "Каретка Z сходит с рельса"
     assert WORK_X / 2 + 9 + 40 + CAR_L / 2 <= X_RAIL_L / 2, "Каретка X сходит с рельса"
     x_stroke = X_RAIL_L - (80 + CAR_L)
@@ -656,7 +660,7 @@ BOM = [
     (20, "ШВП DFU1605-4 C7, ось X", f"L={SCREW_X_L:g}", 1, "преднатяг"),
     (21, "Каретка HGH15CA, ось X", "", 4, "шаг 80"),
     (22, "Суппорт X", f"{SADDLE_W}×{SADDLE_Z1 - SADDLE_Z0}×{SADDLE_T}", 1, "Al"),
-    (23, "ШВП DFU1605 C7, ось Z", "L≈215", 1, "без BF12"),
+    (23, "ШВП DFU1605 C7, ось Z", f"L={SCREW_Z_L:g}", 1, "без BF12"),
     (24, "Опора регулируемая", "диам. 30", 4, ""),
     (25, "Каретка HGH15CA, ось Z", "", 4, "шаг 80"),
     (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, "Al"),
@@ -672,7 +676,7 @@ NOTES = [
     "ТЕХНИЧЕСКИЕ УКАЗАНИЯ",
     f"1. Компоновка, спец. {REVISION}. Базу со столом и портал - см. отд. чертежи.",
     "2. Положение на чертеже: инструмент в центре поля, Z внизу.",
-    "3. Рабочее поле 300×200; целевой ход Z 60 до проверки упора.",
+    "3. Рабочее поле 300×200; ход Z 60 вверх от стола.",
     "4. Параллельность рельсов ≤0,03 мм на длину: только по",
     "    посадочным полосам, на необработанный профиль не ставить.",
     "5. Перпендикулярность шпинделя столу ≤0,05 мм/100 мм.",
@@ -683,7 +687,7 @@ NOTES = [
     "9. BK12 X/Y/Z: опора 30, стопорная гайка 12 мм до муфты.",
     "    Зазоры с головками K11, BF12 / корпус BK12:",
     "    X 3 / 23; Y 4,5 / 21,5 мм.",
-    f"    Z при ходе {WORK_Z}: перекрытие по фланцу {Z_BK_OVERLAP:g} мм без крепежа.",
+    f"    Z при ходе {WORK_Z}: {Z_BK_GAP:g} мм до головок, {Z_WINDOW_GAP:g} мм до дна окна.",
 ]
 
 
@@ -784,7 +788,7 @@ def main():
     dim_v(msp, fz, fz + TABLE_TOP, fx - 246, fx - 268)
     dim_v(msp, fz + BEAM_Z0, fz + BEAM_Z0 + BEAM_H, fx + 240, fx + 425)
     # Ход Z
-    dim_v(msp, fz + TABLE_TOP, fz + TABLE_TOP + WORK_Z, fx, fx + 150, "целевой ход Z 60")
+    dim_v(msp, fz + TABLE_TOP, fz + TABLE_TOP + WORK_Z, fx, fx + 150, "ход Z 60 от стола")
 
     # --- Размеры: вид слева ---
     dim_h(msp, sx - BASE_REAR, sx - BASE_FRONT, sz, sz - 34)
@@ -835,7 +839,7 @@ def main():
     fig.savefig(OUT.with_suffix(".pdf"))
     print(f"Проверка корпусов пройдена. Запас хода рельсов: X {strokes[0]:.1f}, Y {strokes[1]:.1f}, Z {strokes[2]:.1f} мм")
     print(f"Зазоры X/Y у опор с головками K11: {xy_clearances()} мм")
-    print(f"При ходе Z={WORK_Z}: перекрытие BK12 с фланцем {Z_BK_OVERLAP:g} мм, по осевому габариту головок {Z_BK_HEAD_OVERLAP:g} мм")
+    print(f"При ходе Z={WORK_Z}: зазор до головок у BK12 {Z_BK_GAP:g} мм, до дна окна {Z_WINDOW_GAP:g} мм")
     print(f"Вылет инструмента от центра плиты gantry: {TOOL_OFFSET:.1f} мм")
     print(f"Габарит в среднем положении: X {overall_x1 + 246:g}, Y {overall_y1 - BASE_FRONT + PLATE_T}, Z {MACHINE_HEIGHT}")
 

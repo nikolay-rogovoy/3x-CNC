@@ -249,7 +249,7 @@ ASM_BOM = [
     ("20", "SHVP DFU1605-4 C7 (os X)", f"L={g.SCREW_X_L:g}", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
     ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x{g.SADDLE_Z1 - g.SADDLE_Z0:g}x{g.SADDLE_T}", 1, "list 2"),
-    ("23", "SHVP DFU1605 C7 (os Z)", "L~215", 1, "pokup."),
+    ("23", "SHVP DFU1605 C7 (os Z)", f"L={g.SCREW_Z_L:g}", 1, "pokup."),
     ("25", "Karetka HGH15CA (os Z)", "", 4, "pokup."),
     ("26", f"Plita Z, Al {g.PLATE_ALLOY}", f"180x240x{g.ZPLATE_T}", 1, "list 2"),
     ("27", "Rels HGR15 (os Z)", "L=220", 2, "pokup., E=20"),
@@ -309,7 +309,7 @@ ASM_NOTES = [
     "6. BK12 X/Z ot ustupa vala: opora 30, stopornaya gajka 12.",
     "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
     "   Zazory X s golovkami K11: 3 do BF12, 23 do korpusa BK12.",
-    f"   Z pri hode {g.WORK_Z}: perekrytie flantsa {g.Z_BK_OVERLAP:g} mm bez krepezha.",
+    f"   Pri hode Z={g.WORK_Z}: {g.Z_BK_GAP:g} do golovok K11, {g.Z_WINDOW_GAP:g} do dna okna.",
 ]
 
 
@@ -445,7 +445,7 @@ def sheet2(msp, ox):
     # ---- поз. 22: суппорт ----
     d = Det(msp, ox + 400, 32, 2)
     d.title(f"Poz. 22  Support X, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=168)
-    H22 = g.SADDLE_Z1 - g.SADDLE_Z0       # 297
+    H22 = g.SADDLE_Z1 - g.SADDLE_Z0
     d.rect(0, 0, 200, H22)
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]

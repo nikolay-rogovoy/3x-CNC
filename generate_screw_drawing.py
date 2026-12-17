@@ -4,7 +4,7 @@
 Три исполнения:
   Y (поз. 9)  L1* = 406 мм, 2 шт.;
   X (поз. 20) L1* = 506 мм, 1 шт.;
-  Z (поз. 23) L1* = 215 мм, 1 шт.
+  Z (поз. 23) L1* = 225 мм, 1 шт.
 
 Обработка концов принята по стандартному чертежу BK12-BF12 для ШВП 1605:
   BK12 (привод/муфта): D10h9(0/-0.036) x15; M12x1 x13;
@@ -26,7 +26,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from generate_drawing import (
     BF_BEARING_W, BK_SEAT, BK_STUB, BK_THREAD, SCREW_X, SCREW_X_L,
-    SCREW_Y, SCREW_Y_L, X_BF_SHOULDER, Y_BF_SHOULDER,
+    SCREW_Y, SCREW_Y_L, SCREW_Z_L, X_BF_SHOULDER, Y_BF_SHOULDER,
 )
 
 OUT = Path(__file__).resolve().parent / "чертёж-швп"
@@ -40,7 +40,7 @@ SHAFTS = [
     # (имя, позиция, L1*, кол-во, длина конца BF12, длина шейки BK12)
     ("Y", "9", SCREW_Y_L, 2, Y_BF_SHOULDER - SCREW_Y[0], BK_SEAT),
     ("X", "20", SCREW_X_L, 1, X_BF_SHOULDER - SCREW_X[0], BK_SEAT),
-    ("Z", "23", 215.0, 1, 0, BK_SEAT),
+    ("Z", "23", SCREW_Z_L, 1, 0, BK_SEAT),
 ]
 
 TRANSLIT = dict(zip("абвгдезиклмнопрстуфхцыэ",
@@ -246,7 +246,7 @@ def draw_frame(msp):
     ]:
         line(msp, a, b, "Ramka")
     text(msp, "Валы ШВП 1605 C7 (BK12/BF12)", bx + 5, by + h * 0.67, h=4.0)
-    text(msp, f"L1* {SCREW_Y_L:g} (2), {SCREW_X_L:g} (1), 215 (1); ШВП 1605 C7",
+    text(msp, f"L1* {SCREW_Y_L:g} (2), {SCREW_X_L:g} (1), {SCREW_Z_L:g} (1); ШВП 1605 C7",
          bx + 5, by + h * 0.2, h=2.8)
     text(msp, "Масштаб", x1 - 57, by + h * 0.31, h=2.5)
     text(msp, "1:1", x1 - 57, by + h * 0.09, h=3.2)
