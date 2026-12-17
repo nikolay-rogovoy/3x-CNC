@@ -91,12 +91,11 @@ def draw_assembly(msp):
     TX, TY = 150.0, 208.0          # вид сверху: x=0, y'=0
     BX, BY = 372.0, -2.0           # разрез B-B 1:2
     vw = views(FX, FY, SX, SY, TX, TY, BX, BY)
-    allp = shifted(g.build(fasteners=True))
+    allp = shifted(g.build(fasteners=True, sleeves=True))
     parts = [p for p in allp if p.group != "base"]
     rails_y = [p for p in allp if p.name in ("рельс Y", "полоса") and p.y[1] > -90 and p.y[0] < 90]
     for v in ("front", "top", "side"):
         g.draw_view(msp, parts + rails_y, v, vw)
-    g.draw_x_bk_sleeve(msp, parts, vw)
 
     # --- разрез B-B по оси инструмента (x = 0), смотреть слева ---
     sec, cut = [], []
@@ -307,9 +306,9 @@ ASM_NOTES = [
     "   shpindel) sverit do sverlovki.",
     "5. U motora Z proverit zahvat vala muftoj po ee pasportu;",
     f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
-    f"6. Vtulka BK12 X L={g.X_BK_SEAT}, korpus L={g.BK_L}; tortsy zapodlitso",
-    "   so storony stopornoj gajki M12x1. Vtulka pokazana uslovno.",
-    f"   Pri X=+{g.WORK_X / 2:g} osevoe perekrytie s gajkoj {g.X_SLEEVE_OVERLAP:g} mm po modeli.",
+    f"6. Vtulki BK12 X/Z L={g.BK_SEAT}, korpus L={g.BK_L}; tortsy zapodlitso",
+    "   so storony stopornoj gajki M12x1. Vtulki pokazany uslovno.",
+    f"   V kontse hoda perekrytie s gajkoj: X {g.X_SLEEVE_OVERLAP:g}; Z {g.Z_SLEEVE_OVERLAP:g} mm po modeli.",
 ]
 
 

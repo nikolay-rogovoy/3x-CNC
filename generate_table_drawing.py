@@ -214,7 +214,7 @@ def draw_assembly(msp):
     SX, SY = 590.0, 450.0          # вид слева: y=0, z=0
     AX, AY = 470.0, 320.0          # разрез A-A: x=0, z=0
     views = asm_views(FX, FY, SX, SY, TX, TY, AX, AY)
-    parts = g.base_parts(fasteners=True)
+    parts = g.base_parts(fasteners=True, sleeves=True)
     for v in ("front", "top", "side"):
         g.draw_view(msp, parts, v, views)
 
@@ -387,6 +387,9 @@ ASM_NOTES = [
     "   K10 sverit s pokupnymi do sverlovki plit.",
     "7. Dlina K10: konets ne vyhodit iz plity 32",
     "   (<= 6 mm rezby), inache upretsya v profil.",
+    f"8. Vtulki BK12 Y L={g.BK_SEAT}, korpus L={g.BK_L}; tortsy",
+    "   zapodlitso so storony stopornoj gajki M12x1.",
+    f"   Vtulki uslovno; v kontse hoda perekrytie s gajkoj {g.Y_SLEEVE_OVERLAP:g} mm.",
 ]
 
 
