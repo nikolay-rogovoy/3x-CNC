@@ -57,6 +57,12 @@ def hbore(d, u0, u1, v, dia):
     d.hidden_bore(u0, u1, v, dia)
 
 
+def dsg_profile(y0, y1, z0, z1):
+    chamfer = g.DSG_CHAMFER
+    return [(y0, z0), (y1 - chamfer, z0), (y1, z0 + chamfer),
+            (y1, z1 - chamfer), (y1 - chamfer, z1), (y0, z1)]
+
+
 def hole_table(msp, x0, ytop, rows, title=None):
     if title:
         text(msp, title, x0, ytop + 2, TS)
@@ -107,6 +113,8 @@ def draw_assembly(msp):
         if p.x[0] < 0:
             q.x = (0, p.x[1])
             cut.append(q)
+            if p.name == "держатель DSG1605":
+                q.skip = True  # в разрезе рисуем точный контур с фасками
         sec.append(q)
     g.draw_view(msp, sec, "secx", vw)
     S = lambda y, z: (BX - y / 2, BY + z / 2)            # y' -> лист (u = -y')
@@ -128,10 +136,15 @@ def draw_assembly(msp):
         elif p.pos in (22, 26, 19.4):
             hatch_poly(msp, rect(y0, y1, z0, z1), angle=135 if p.pos == 26 else 45,
                        scale=0.4 if p.pos != 19.4 else 0.3)
-        elif p.pos == 16 and p.name == "кронштейн гайки X":
-            zc, yc = g.BEAM_Z0 + g.BEAM_H + 10 + g.BKF_CH, -g.BF + g.BEAM_D / 2
-            c = S(yc, zc)
-            hatch_poly(msp, rect(y0, y1, z0, z1), [(c, g.NUT_R / 2)], angle=135, scale=0.4)
+        elif p.name == "держатель DSG1605":
+            outline = [S(y, z) for y, z in dsg_profile(y0, y1, z0, z1)]
+            for a, b in zip(outline, outline[1:] + outline[:1]):
+                line(msp, a, b)
+            c = S(y0 + g.DSG_AXIS_H, g.X_NUT_Z)
+            msp.add_circle(c, g.NUT_R / 2, dxfattribs={"layer": "Uzly"})
+            hatch_poly(msp, outline, [(c, g.NUT_R / 2)], angle=135, scale=0.4)
+        elif p.name == "проставка DSG":
+            hatch_poly(msp, rect(y0, y1, z0, z1), angle=45, scale=0.4)
         elif p.pos == 16 and p.name == "кронштейн гайки Z":
             yn = SF - g.BKF_CH + g.NUT_R
             hatch_poly(msp, rect(yn, y1, z0, z1), angle=135, scale=0.4)
@@ -241,7 +254,7 @@ ASM_BOM = [
     ("14", "Stojka, profil 40x80 paz 8", "L=232,5", 2, "list 2"),
     ("15", "Scheka, stal", "160x100x6", 4, "list 3"),
     ("16.1", "Kronshtejn gajki Y, svarnoj, stal", "40x60x106", 2, "1 + 1 zerk."),
-    ("16.2", "Kronshtejn gajki X, Al (kvadrat 40x40)", "40x83x40", 1, "list 3"),
+    ("16.2", "DSG1605/1610 + 2 prostavki D16T", "40x52x78,5", 1, "list 3"),
     ("16.3", "Kronshtejn gajki Z, Al", "100x26x30", 1, "list 3"),
     ("17", "Balka X, truba stal 100x50x4", f"{g.BEAM_LEN}/{g.BEAM_TOP_LEN}", 1, "niz/verh; list 2"),
     ("18", "Rels HGR15 (os X)", "L=480", 2, "pokup., E=30"),
@@ -268,10 +281,11 @@ ASM_BOM = [
     ("K8", "Vint M5x16 / M5x20 DIN 7991", "", "10/3", "19.1-19.3 / 19.4"),
     ("K9", "Vint M5 DIN 912, dlina po mestu", "", 6, "BK12/BF12"),
     ("K10", "Vint M5x16 / M5x12 DIN 912", "", "4/4", "motory X / Z"),
-    ("K11", "Vint M5x16 DIN 912", "", 15, "flantsy gaek"),
+    ("K11", "Vint M5x16 DIN 912", "", 17, "flantsy gaek"),
     ("K12", "Vint M6x20 DIN 912", "", 8, "kronshtejny 16.1"),
     ("K13", "Vint M6 DIN 912, dlina po mestu", "", 8, "YD80"),
-    ("K15", "Vint M6x25 DIN 912", "", 8, "ukorotit do 22"),
+    ("K15", "Vint M6x25 DIN 912", "", 4, "16.3, ukorotit do 22"),
+    ("K16", "Vint M5x60 DIN 912", "", 4, "DSG cherez 22"),
 ]
 
 ASM_NOTES = [
@@ -296,6 +310,7 @@ ASM_NOTES = [
     "     <= 0,02 po indikatoru s karetki; M4 - 4 N*m;",
     "  f) support 22: SNACHALA karetki Z (K5 s tyla),",
     "     POTOM karetki X (K5 speredi) - inache ne dostat;",
+    "     DSG i prostavki zakrepit K16 s litsa supporta.",
     "  g) plita Z 26: relsy 27, derzhatel YD80 28, kronshtejn 16.3;",
     "     rels Z zavesti v karetki Z sverhu;",
     "  h) 2 vinta K8 na vylete 19.1 zatyagivat do ustanovki",
@@ -464,8 +479,10 @@ def sheet2(msp, ox):
     d.rect(0, 0, 200, H22)
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]
-    bracket_center = g.X_NUT_FACE - 20
-    C = [(100 + bracket_center + sx * 12, v) for sx in (-1, 1) for v in (153, 177)]
+    bracket_center = g.X_NUT_FACE - g.DSG_L / 2
+    dsg_center_z = g.X_NUT_Z - g.SADDLE_Z0
+    C = [(100 + bracket_center + sx * g.DSG_MOUNT_X / 2, dsg_center_z + sz * g.DSG_MOUNT_Z / 2)
+         for sx in (-1, 1) for sz in (-1, 1)]
     D = [(100 + sx * 23, g.Z_BK_MOUNT) for sx in (-1, 1)]
     for u, v in A:
         cbore(d, u, v, 4.5, 8, mark=False)
@@ -473,7 +490,7 @@ def sheet2(msp, ox):
         d.hole(u, v, 4.5, mark=False)
         d.msp.add_circle(d.P(u, v), 4 / 2, dxfattribs={"layer": "Nevidimye"})
     for u, v in C:
-        cbore(d, u, v, 6.6, 11, mark=False)
+        cbore(d, u, v, 5.5, g.DSG_SADDLE_CBORE, mark=False)
     for u, v in D:
         d.hole(u, v, 5, thread=True, mark=False)
     d.line(100, -5, 100, H22 + 5, "Osevye")
@@ -487,11 +504,11 @@ def sheet2(msp, ox):
     hole_table(msp, ox + 515, 160, [
         ("A", "D4,5, tsek. D8 gl. 6 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
         ("B", "D4,5, tsek. D8 gl. 6 SZADI", 16, "+-62; +-88", "27; 53; 107; 133"),
-        ("C", "D6,6, tsek. D11 gl. 6,5 speredi", 4, "-9; +15", "153; 177"),
+        ("C", f"D5,5 tsek. D{g.DSG_SADDLE_CBORE:g} gl. 5,5 speredi", 4, "-9; +15", "145; 185"),
         ("D", "M5 gl. 12 speredi (BK12 Z)", 2, "+-23", f"{g.Z_BK_MOUNT:g}".replace(".", ",")),
         ("E", "M5 gl. 12 v verhnem tortse", 3, "0; +-25", f"po t. {Z_MOTOR_MOUNT:g}"),
     ], "Poz. 22: otverstiya. X - ot osi, Y - ot niza")
-    text(msp, "A - karetki X (K5), B - karetki Z (K5), C - kronshtejn 16.2 (K15)", ox + 515, 124, TS)
+    text(msp, "A - karetki X (K5), B - karetki Z (K5), C - kronshtejn 16.2 (K16)", ox + 515, 124, TS)
 
     # ---- поз. 26: плита Z ----
     d = Det(msp, ox + 630, 280, 2)
@@ -666,42 +683,51 @@ def sheet3(msp, ox):
         "flanets DFU1605-4 k BF12. Grunt/kraska, krome privalochnyh.",
     ], step=4.4)
 
-    # ---- поз. 16.2: кронштейн гайки X ----
-    d = Det(msp, ox + 640, 440, 1)
-    d.title("Poz. 16.2  Kronshtejn gajki X, Al (kvadrat 40x40)   1 sht.   M 1:1", dv=62)
-    d.rect(0, 0, 83, 40)
-    screw_axis = g.SADDLE_REAR + g.BEAM_D / 2
-    d.hole(screw_axis, 20, 28.5)
-    for v in (8, 32):
-        hbore(d, 0, 12, v, 5)
-    d.hdim(0, 83, 40, 16)
-    d.hdim(0, screw_axis, 40, 8)
-    d.vdim(0, 20, 83, 8)
-    d.vdim(0, 40, 83, 16)
-    d.vdim(0, 8, 0, -8)
-    d.vdim(8, 32, 0, -8)
-    d.leader(screw_axis, 20, 6, -34, "D28,5 H8 skvoz; flanets - 4 otv. M5 (K11)")
-    text(msp, "vid sboku; sleva - k supportu 22", d.X(0), d.Y(-12), TS)
-    e = Det(msp, ox + 650, 365, 1)
-    e.rect(0, 0, 40, 40)
-    for u in (8, 32):
-        for v in (8, 32):
-            e.hole(u, v, 6, thread=True)
-    e.hdim(0, 40, 40, 8)
-    e.hdim(8, 32, 0, -8)
-    e.vdim(20 - 14.25, 20 + 14.25, 40, 8, "D28,5")
-    for v in (20 - 14.25, 20 + 14.25):
-        e.line(0, v, 40, v, "Nevidimye")
-    e.leader(32, 8, 14, -14, "4 otv. M6 gl. 12 (K15, L=22)")
-    text(msp, "vid na gran k supportu", e.X(0), e.Y(-22), TS)
-    for k_, t_ in enumerate((
-            "Zagotovka: kvadrat Al 40x40 (AD31T1 / D16T), L 86;",
-            "dopuskaetsya paket 4 plit Al 10 (83x40), styanut",
-            "vintami flantsa M5 naskvoz, D28,5 - v sbore.",
-            "Tortsy frezerovat v razmer 83; gran k supportu i",
-            "gran pod flanets - perpendikulyarno osi D28,5 <= 0,05.",
-            "Flanets k BK12, lyskami vverh/vniz; M5 po flantsu.")):
-        text(msp, t_, e.X(60), e.Y(34 - k_ * 5), TS)
+    # ---- поз. 16.2: DSG с двумя проставками ----
+    d = Det(msp, ox + 640, 430, 1)
+    d.title("Poz. 16.2  DSG1605/1610 + 2 prostavki D16T   M 1:1", dv=77)
+    stack = 2 * g.DSG_SPACER_T
+    w = g.DSG_W
+    axis = stack + g.DSG_AXIS_H
+    d.rect(0, 0, g.DSG_SPACER_T, w)
+    d.rect(g.DSG_SPACER_T, 0, stack, w)
+    poly(d, dsg_profile(stack, stack + g.DSG_H, 0, w))
+    d.hole(axis, w / 2, 2 * g.NUT_R)
+    r = g.DSG_BOLT_CIRCLE / 2
+    for sz in (-1, 1):
+        for angle in (-45, 0, 45):
+            a_ = math.radians(angle)
+            d.hole(axis + r * math.sin(a_), w / 2 + sz * r * math.cos(a_), 5, thread=True, mark=False)
+    d.hdim(0, axis, w, 17)
+    d.hdim(0, stack, 0, -8, "38,5 nom.")
+    d.hdim(stack, stack + g.DSG_H, 0, -8)
+    d.leader(axis, w / 2 + r, 22, 18, "6 M5 po D38 (K11)")
+    d.leader(axis + g.NUT_R, w / 2, 14, 0, "D28 skvoz")
+    text(msp, "vid ot BK12; sleva - k supportu 22", d.X(0), d.Y(-17), TS)
+
+    e = Det(msp, ox + 650, 335, 1)
+    e.title("Prostavka D16T   2 sht.", dv=73)
+    e.rect(0, 0, g.DSG_L, w)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            e.hole((g.DSG_L + sx * g.DSG_MOUNT_X) / 2, (w + sz * g.DSG_MOUNT_Z) / 2, 5.5)
+    e.hdim(0, g.DSG_L, w, 15)
+    e.hdim(8, 32, w, 7)
+    e.hdim(0, 8, 0, -7)
+    e.vdim(0, 6, 0, -8)
+    e.vdim(6, 46, 0, -8)
+    e.vdim(0, w, g.DSG_L, 8)
+    e.leader(32, 6, 9, -13, "4 otv. D5,5 skvoz (K16)")
+    notes(msp, ox + 710, 386, [
+        "Dve zagotovki iz plity 20; tolshchina",
+        "kazhdoj 19,25 nom. Paket obrabotat po osi:",
+        "t = 58,5 minus fakt. vysota osi DSG (20 +-0,2).",
+        "Parallelnost ploskostej <= 0,05.",
+        "4 vinta M5x60 speredi cherez support i paket;",
+        "zahod v DSG 9 nom., glubina rezby 12.",
+        "Privalochnaya ploskost flantsa: X +23 ot osi",
+        "supporta, k BK12. Lyski flantsa - speredi i szadi.",
+    ])
 
     # ---- поз. 16.3: кронштейн гайки Z ----
     d = Det(msp, ox + 50, 150, 1)

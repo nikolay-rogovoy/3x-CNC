@@ -74,6 +74,14 @@ X_BF_SHOULDER = X_BF_CENTER + BF_BEARING_W / 2
 SCREW_X = (X_BF_SHOULDER - BF_END, X_COUPLING[0] + BK_STUB)
 SCREW_X_L = SCREW_X[1] - SCREW_X[0]
 X_NUT_FACE = 23           # правая грань кронштейна относительно оси суппорта
+X_NUT_Z = BEAM_Z0 + BEAM_H + 10 + BKF_CH
+DSG_L, DSG_W, DSG_H = 40, 52, 40  # вдоль X, по Z, от подошвы по Y
+DSG_AXIS_H, DSG_CHAMFER = 20, 12
+DSG_MOUNT_X, DSG_MOUNT_Z = 24, 40
+DSG_BOLT_CIRCLE, DSG_M5_DEPTH = 38, 12
+DSG_SPACER_BLANK = 20
+DSG_SADDLE_CBORE, DSG_SADDLE_CBORE_DEPTH = 9, 5.5
+DSG_MOUNT_SCREW_L = 60
 SADDLE_T, SADDLE_W = 18, 200     # ширина 200: каретки Z вне зоны винтов кареток X
 SADDLE_Z0 = 240
 Z_MOTOR_PLATE_T = 10        # поз. 19.4, Д16Т
@@ -115,6 +123,7 @@ Y_BR_MOUNT_ROWS = (16, 60) # от передней кромки плиты 8
 # Вылет оси шпинделя вперёд от центра опорной плиты gantry
 BF = UPRIGHT_D / 2 + BEAM_D - UPRIGHT_SHIFT      # центр плиты -> передняя грань балки
 SADDLE_REAR = STRIP + CAR_H                      # передняя грань балки -> тыл суппорта
+DSG_SPACER_T = (SADDLE_REAR + BEAM_D / 2 - DSG_AXIS_H) / 2
 SADDLE_FRONT = SADDLE_REAR + SADDLE_T            # передняя грань балки -> лицо суппорта
 TOOL_FROM_SADDLE = CAR_H + ZPLATE_T + YD80_AXIS
 TOOL_OFFSET = BF + SADDLE_FRONT + TOOL_FROM_SADDLE
@@ -271,7 +280,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         a(P(18, "рельс X", "Relsy", "gantry", (-X_RAIL_L / 2, X_RAIL_L / 2), (bf - STRIP - RAIL_H, bf - STRIP), (rz - RAIL_W / 2, rz + RAIL_W / 2)))
     x_axis_y = bf + BEAM_D / 2
     top = BEAM_Z0 + BEAM_H
-    x_axis_z = top + 10 + BKF_CH
+    x_axis_z = X_NUT_Z
     a(P(19.2, "плита BF X", "Uzly", "gantry", (-240, -200), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
     a(P(19.1, "плита BK X", "Uzly", "gantry", (X_BK_PLATE_START, 280), (x_axis_y - 30, x_axis_y + 30), (top, top + 10)))
     a(P(11, "BF12 X", "Uzly", "gantry", (X_BF_CENTER - BF_L / 2, X_BF_CENTER + BF_L / 2), (x_axis_y - 30, x_axis_y + 30), (top + 10, top + 10 + BKF_H)))
@@ -289,10 +298,16 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         a(P(21, "каретка X", "Uzly", "saddle", (tx + dx - CAR_L / 2, tx + dx + CAR_L / 2), (sr, sr + CAR_H - 4), (rz - CAR_W / 2, rz + CAR_W / 2)))
     a(P(22, "суппорт", "Golova", "saddle", (tx - SADDLE_W / 2, tx + SADDLE_W / 2), (sf, sr), (SADDLE_Z0, SADDLE_Z1)))
     face = tx + X_NUT_FACE
-    a(P(16, "кронштейн гайки X", "Uzly", "saddle", (face - 40, face), (sr, sr + 83), (x_axis_z - 20, x_axis_z + 20)))
+    dsg_x = (face - DSG_L, face)
+    dsg_z = (x_axis_z - DSG_W / 2, x_axis_z + DSG_W / 2)
+    for i in range(2):
+        a(P(16, "проставка DSG", "Uzly", "saddle", dsg_x,
+            (sr + i * DSG_SPACER_T, sr + (i + 1) * DSG_SPACER_T), dsg_z))
+    dsg_base = sr + 2 * DSG_SPACER_T
+    a(P(16, "держатель DSG1605", "Uzly", "saddle", dsg_x, (dsg_base, dsg_base + DSG_H), dsg_z))
     a(cyl(20, "гайка X", "SHVP", "saddle", "x", x_axis_y, x_axis_z, NUT_R, face - XY_NUT_L + FLANGE_T, face))
-    a(P(20, "фланец гайки X", "SHVP", "saddle", (face, face + FLANGE_T), (x_axis_y - FLANGE_R, x_axis_y + FLANGE_R),
-        (x_axis_z - FLANGE_FLAT, x_axis_z + FLANGE_FLAT)))
+    a(P(20, "фланец гайки X", "SHVP", "saddle", (face, face + FLANGE_T),
+        (x_axis_y - FLANGE_FLAT, x_axis_y + FLANGE_FLAT), (x_axis_z - FLANGE_R, x_axis_z + FLANGE_R)))
     zaxis_y = sf - BKF_CH
     a(P(10, "BK12 Z", "Uzly", "saddle", (tx - 30, tx + 30), (sf - BKF_H, sf), (BK_Z0, BK_Z0 + BK_BODY)))
     parts.extend(supported_screw(23, "saddle", "z", tx, zaxis_y, SCREW_Z[0], Z_BK_THREAD_START,
@@ -333,6 +348,14 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
     a(cyl(29, "гайка цанги", "Golova", "head", "z", tx, axis_y, 12, nose - ER11_PROJECTION, nose))
     a(cyl(29, "инструмент", "Golova", "head", "z", tx, axis_y, 2, z, nose - ER11_PROJECTION))
     if fasteners:
+        seat = sf + DSG_SADDLE_CBORE_DEPTH
+        for sx, sz in itertools.product((-1, 1), repeat=2):
+            xx = face - DSG_L / 2 + sx * DSG_MOUNT_X / 2
+            zz = x_axis_z + sz * DSG_MOUNT_Z / 2
+            a(cyl(56, "винт M5x60 K16", "Krepezh", "saddle", "y", xx, zz, 2.5,
+                  seat, seat + DSG_MOUNT_SCREW_L, True))
+            a(cyl(56, "головка K16 в цековке", "Krepezh", "saddle", "y", xx, zz, 4.25,
+                  seat - K11_HEAD_H, seat, True))
         for dy in (-X_EXTENSION_MOUNT_DY, X_EXTENSION_MOUNT_DY):
             a(cyl(48, "винт M5x16 K8, вылет", "Krepezh", "gantry", "z",
                   X_EXTENSION_MOUNT, x_axis_y + dy, 2.5, top - 6, top + 10, True))
@@ -358,7 +381,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
 ALLOWED = [
     ("винт Y", "гайка Y"), ("винт Y", "кронштейн гайки Y"), ("винт Y", "фланец гайки Y"),
     ("рельс Y", "каретка Y"), ("рельс X", "каретка X"), ("рельс Z", "каретка Z"),
-    ("винт X", "гайка X"), ("винт X", "кронштейн гайки X"),
+    ("винт X", "гайка X"), ("винт X", "держатель DSG1605"),  # через посадку Ø28
     ("винт X", "фланец гайки X"),
     ("винт Z", "гайка Z"), ("винт Z", "кронштейн гайки Z"), ("винт Z", "фланец гайки Z"),
 ]
@@ -384,6 +407,9 @@ def xy_clearances():
 def check_collisions():
     """Проверка крайних положений рабочего поля X/Y/Z."""
     (x_left, x_right), (y_front, y_rear) = xy_clearances()
+    dsg_engagement = DSG_MOUNT_SCREW_L - (SADDLE_T - DSG_SADDLE_CBORE_DEPTH + 2 * DSG_SPACER_T)
+    assert 1.5 * 5 <= dsg_engagement < DSG_M5_DEPTH, "Некорректный заход K16 в резьбу DSG"
+    assert DSG_SADDLE_CBORE_DEPTH >= K11_HEAD_H, "Головка K16 выступает из суппорта"
     y_front_reserve, y_rear_reserve = 3, 5
     holder_from_nose = ZPLATE_FROM_TIP + YD80_Z0 - STICKOUT
     assert SPINDLE_SEAT_START <= holder_from_nose
@@ -693,7 +719,7 @@ BOM = [
     (13, "Мотор NEMA 23, 76 мм (X, Y×2, Z)", "1,9 Н·м", 4, "3 А"),
     (14, "Стойка, проф. 40×80", f"L={BEAM_Z0 + BEAM_H - (BASE_TOP + STRIP + CAR_H + GANTRY_PLATE_T):g}", 2, ""),
     (15, "Щека-косынка", "t=6", 4, "сталь"),
-    (16, "Кронштейн гайки (X, Y×2, Z)", "", 4, "16.1 сталь сварн.; 16.2–16.3 Al"),
+    (16, "Кронштейн гайки (X, Y×2, Z)", "", 4, "16.2 DSG + Al"),
     (17, "Балка X, труба 100×50×4", f"L={BEAM_LEN}/{BEAM_TOP_LEN}", 1, "сталь Ст3, низ/верх"),
     (18, "Рельс HGR15, ось X", f"L={X_RAIL_L}", 2, ""),
     (19, "Плиты BK/BF X и моторов X, Z", "", 4, "19.1-19.4"),
