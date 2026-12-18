@@ -58,6 +58,8 @@ BEAM_TOP_LEN = BEAM_LEN + 40
 BEAM_WALL = 4               # балка X: стальная труба 100x50x4
 BEAM_Z0 = 270
 GANTRY_PLATE_T = 9         # опорная плита портала (поз. 8): лист 10, фрезеровать в 9
+GANTRY_PLATE_X0, GANTRY_PLATE_X1 = 173, 246
+GANTRY_PLATE_W = GANTRY_PLATE_X1 - GANTRY_PLATE_X0
 X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
 X_BK_THREAD_START = BEAM_LEN / 2
@@ -265,7 +267,8 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
     for s in (-1, 1):
         for dy in (-50, 50):
             a(P(7, "каретка Y", "Uzly", "gantry", sorted((s * (RAIL_X - CAR_W / 2), s * (RAIL_X + CAR_W / 2))), (fc + dy - CAR_L / 2, fc + dy + CAR_L / 2), (car_z0, foot_z)))
-        a(P(8, "опорная плита", "Uzly", "gantry", sorted((s * 155, s * 246)), (fc - 80, fc + 80), (foot_z, foot_z + GANTRY_PLATE_T)))
+        a(P(8, "опорная плита", "Uzly", "gantry", sorted((s * GANTRY_PLATE_X0, s * GANTRY_PLATE_X1)),
+            (fc - 80, fc + 80), (foot_z, foot_z + GANTRY_PLATE_T)))
         a(P(14, "стойка", "Rama", "gantry", sorted((s * 200, s * 240)), (fc + UPRIGHT_SHIFT - UPRIGHT_D / 2, fc + UPRIGHT_SHIFT + UPRIGHT_D / 2), (foot_z + GANTRY_PLATE_T, BEAM_Z0 + BEAM_H)))
         for xx in (s * 194, s * 240):
             a(P(15, "щека", "Uzly", "gantry", sorted((xx, xx + s * 6)), (fc - 80, fc + 80), (foot_z + GANTRY_PLATE_T, foot_z + GANTRY_PLATE_T + 100)))
@@ -751,7 +754,7 @@ BOM = [
     (5, "Полоса посадочная под рельс", f"30×{STRIP:g}", 4, "полоса 6, шлифовать"),
     (6, "Рельс HGR15, ось Y", f"L={Y_RAIL_L}", 2, ""),
     (7, "Каретка HGH15CA, ось Y", "", 4, "шаг 100"),
-    (8, "Плита опорная gantry", f"91×160×{GANTRY_PLATE_T}", 2, "сталь"),
+    (8, "Плита опорная gantry", f"{GANTRY_PLATE_W}×160×{GANTRY_PLATE_T}", 2, "сталь"),
     (9, "ШВП DFU1605-4 C7, ось Y", f"L={SCREW_Y_L:g}", 2, "преднатяг"),
     (10, "Опора BK12 (X, Y×2, Z)", "", 4, ""),
     (11, "Опора BF12 (X, Y×2)", "", 3, ""),

@@ -245,7 +245,7 @@ def draw_assembly(msp):
 ASM_BOM = [
     ("5.2", "Polosa X, stal 45", "480x30x5,5", 2, "list 2"),
     ("7", "Karetka HGH15CA (os Y)", "", 4, "pokup."),
-    ("8", "Plita opornaya, stal (svar. s 15)", "91x160x9", 2, "1 + 1 zerk."),
+    ("8", "Plita opornaya, stal (svar. s 15)", f"{g.GANTRY_PLATE_W}x160x{g.GANTRY_PLATE_T}", 2, "1 + 1 zerk."),
     ("9", "Gajka SHVP Y DFU1605-4 (vint - chert. bazy)", "L=100", 2, "pokup."),
     ("10", "Opora BK12 (X, Z)", "", 2, "pokup."),
     ("11", "Opora BF12 (X)", "", 1, "pokup."),
@@ -573,39 +573,42 @@ def sheet3(msp, ox):
     # ---- поз. 8: опорная плита ----
     d = Det(msp, ox + 50, 360, 1)
     d.title("Poz. 8  Plita opornaya, stal 10   1 + 1 zerk.   M 1:1", dv=198)
-    d.rect(0, 0, 91, 160)
-    for u, w in ((39, 45), (85, 91)):
+    inner = g.GANTRY_PLATE_X0
+    width = g.GANTRY_PLATE_W
+    post_x = g.RAIL_X - inner
+    bracket_x = g.Y_BR_MOUNT_X - inner
+    d.rect(0, 0, width, 160)
+    for u, w in ((194 - inner, 200 - inner), (240 - inner, width)):
         d.rect(u, 0, w, 160, "Tonkie")
-    d.rect(45, 70, 85, 150, "Nevidimye")                 # стойка 14
-    for u in (47, 83):                                   # внутренние швы только перед стойкой
+    d.rect(200 - inner, 70, 240 - inner, 150, "Nevidimye")  # стойка 14
+    for u in (202 - inner, 238 - inner):                   # внутренние швы только перед стойкой
         d.line(u, 0, u, 65, "Tonkie")
-    d.leader(47, 40, -10, -75, "vnutri paza shov - tolko 0...65")
-    text(msp, "stojka", d.X(65), d.Y(110), TS, align="CENTER")
-    for u in (52, 78):
+    d.leader(202 - inner, 40, -10, -75, "vnutri paza shov - tolko 0...65")
+    text(msp, "stojka", d.X(post_x), d.Y(110), TS, align="CENTER")
+    for u in (post_x - 13, post_x + 13):
         for v in (17, 43, 117, 143):
             cbore(d, u, v, 4.5, 8, mark=False)
-    d.hole(65, 90, 9)
-    d.msp.add_circle(d.P(65, 90), 7, dxfattribs={"layer": "Nevidimye"})
-    bracket_x = g.Y_BR_MOUNT_X - 155
+    d.hole(post_x, 90, 9)
+    d.msp.add_circle(d.P(post_x, 90), 7, dxfattribs={"layer": "Nevidimye"})
     for v in g.Y_BR_MOUNT_ROWS:
         d.hole(bracket_x, v, 5.5)
-    d.hdim(0, 91, 160, 30)
-    d.hdim(0, 52, 160, 9)
-    d.hdim(52, 78, 160, 9)
-    d.hdim(0, 65, 160, 18)
+    d.hdim(0, width, 160, 30)
+    d.hdim(0, post_x - 13, 160, 9)
+    d.hdim(post_x - 13, post_x + 13, 160, 9)
+    d.hdim(0, post_x, 160, 18)
     d.hdim(0, bracket_x, 0, -9)
-    d.hdim(45, 85, 0, -9, "40 +0,1/+0,3")
+    d.hdim(200 - inner, 240 - inner, 0, -9, "40 +0,1/+0,3")
     d.vdim(0, 17, 0, -8)
     d.vdim(17, 43, 0, -8)
     d.vdim(43, 117, 0, -8)
     d.vdim(117, 143, 0, -8)
     d.vdim(0, 90, 0, -17)
     row1, row2 = g.Y_BR_MOUNT_ROWS
-    d.vdim(0, row1, 91, 8)
-    d.vdim(row1, row2, 91, 8)
-    d.vdim(0, 160, 91, 17)
-    d.leader(78, 143, 22, 12, "8 otv. D4,5, tsek. D8 gl. 4,5 sverhu (K4)")
-    d.leader(65, 90, 40, 6, "D9, tsek. D14 gl. 5 SNIZU (K3, DIN 7984)")
+    d.vdim(0, row1, width, 8)
+    d.vdim(row1, row2, width, 8)
+    d.vdim(0, 160, width, 17)
+    d.leader(post_x + 13, 143, 22, 12, "8 otv. D4,5, tsek. D8 gl. 4,5 sverhu (K4)")
+    d.leader(post_x, 90, 40, 6, "D9, tsek. D14 gl. 5 SNIZU (K3, DIN 7984)")
     d.leader(bracket_x, row2, 30, -10, "2 otv. D5,5 (16.1, K12)")
     text(msp, "vid sverhu, pravaya; pered - vnizu,", d.X(0), d.Y(-18), TS)
     text(msp, "vnutr. kromka - sleva; scheki 15 - tonko", d.X(0), d.Y(-23), TS)

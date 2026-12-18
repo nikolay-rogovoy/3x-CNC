@@ -1,64 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="280mm" height="358mm" viewBox="0 0 280 358">
-  <title>Раскрой листовой стали Ст3 10 мм для станка 3x-CNC</title>
-  <desc>Лист 250 на 270 мм. Две плиты опоры, четыре пластины стоек и две полки кронштейнов гаек Y. Между смежными заготовками один пропил 2 мм.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="440mm" height="120mm" viewBox="0 0 1680 458">
+  <title>Раскрой полосы Ст3 толщиной 10 мм, 105 × 1500 мм</title>
   <style>
-    text { font-family: sans-serif; fill: #172435; font-size: 4px; }
-    .title { font-size: 6px; font-weight: bold; }
-    .part { stroke: #172435; stroke-width: .35; }
-    .finish { fill: none; stroke: #394960; stroke-width: .25; stroke-dasharray: 1.5 1; }
-    .kerf { fill: none; stroke: #a42b22; stroke-width: .45; }
-    .dimension { fill: none; stroke: #394960; stroke-width: .25; }
+    text { font-family: sans-serif; font-size: 15px; fill: #172435; }
+    .title { font-size: 27px; font-weight: bold; }
+    .small { font-size: 13px; }
+    .part { stroke: #172435; stroke-width: .8; }
+    .finish { fill: none; stroke: #394960; stroke-width: .65; stroke-dasharray: 4 3; }
+    .kerf { fill: none; stroke: #a42b22; stroke-width: 1; }
+    .dimension { fill: none; stroke: #394960; stroke-width: 1; }
     .label { text-anchor: middle; }
+    .cut-number { fill: #a42b22; }
   </style>
-  <text class="title" x="15" y="12">Раскрой стали Ст3, 10 мм · лист 250 × 270 мм</text>
-  <text x="15" y="20">Внутри заготовок указан размер после реза. Все размеры в мм.</text>
-  <g transform="translate(15 27)">
-    <rect width="250" height="270" fill="#fff" stroke="#172435" stroke-width=".5"/>
-    <rect class="part" x="6" y="4" width="97" height="166" fill="#dfedfa"/>
-    <rect class="part" x="105" y="4" width="97" height="166" fill="#dfedfa"/>
-    <rect class="part" x="204" y="4" width="40" height="66" fill="#faebd2"/>
-    <rect class="part" x="204" y="72" width="40" height="66" fill="#faebd2"/>
-    <rect class="part" x="6" y="172" width="104" height="46" fill="#dcefe5"/>
-    <rect class="part" x="112" y="172" width="104" height="46" fill="#dcefe5"/>
-    <rect class="part" x="6" y="220" width="104" height="46" fill="#dcefe5"/>
-    <rect class="part" x="112" y="220" width="104" height="46" fill="#dcefe5"/>
+  <text class="title" x="45" y="43">Раскрой полосы Ст3, 10 мм · 105 × 1500 мм</text>
+  <text x="45" y="72">Две плиты 8. Размер внутри заготовки: вдоль полосы × поперёк, в мм.</text>
+  <g transform="translate(55 130)">
+    <rect x="-10" width="1500" height="105" fill="#fff" stroke="#172435" stroke-width="1"/>
+    <rect x="-10" width="10" height="105" fill="#f1f1f1"/>
+    <rect class="part" x="0" y="4.5" width="166" height="79" fill="#dfedfa"/>
+    <rect class="part" x="169" y="4.5" width="166" height="79" fill="#dfedfa"/>
+    <path d="M 0 83.5 H 166 M 169 83.5 H 335" stroke="#f1f1f1" stroke-width="0" fill="none"/>
+    <rect x="166" y="83.5" width="169" height="21.5" fill="#f1f1f1"/>
+    <rect x="335" y="83.5" width="1.5" height="21.5" fill="#f1f1f1"/>
+    <rect x="336.5" width="1153.5" height="105" fill="#f1f1f1"/>
+    <rect x="0" y="83.5" width="166" height="21.5" fill="#f1f1f1"/>
+    <rect x="169" y="83.5" width="166" height="21.5" fill="#f1f1f1"/>
     <g class="finish">
-      <rect x="9" y="7" width="91" height="160"/>
-      <rect x="108" y="7" width="91" height="160"/>
-      <rect x="207" y="7" width="34" height="60"/>
-      <rect x="207" y="75" width="34" height="60"/>
-      <rect x="9" y="175" width="98" height="40"/>
-      <rect x="115" y="175" width="98" height="40"/>
-      <rect x="9" y="223" width="98" height="40"/>
-      <rect x="115" y="223" width="98" height="40"/>
+      <rect x="3" y="7.5" width="160" height="73"/>
+      <rect x="172" y="7.5" width="160" height="73"/>
     </g>
-    <path class="kerf" d="M 0 171 H 250 M 0 219 H 250 M 104 0 V 170 M 203 0 V 170 M 204 71 H 250 M 111 172 V 218 M 111 220 V 270"/>
+    <path class="kerf" d="M 167.5 -10 V 115 M 336.5 -10 V 115 M 166 83.5 H 336.5"/>
     <g class="label">
-      <text x="54.5" y="82">Поз. 8 · левая</text>
-      <text x="54.5" y="89">97 × 166</text>
-      <text x="153.5" y="82">Поз. 8 · правая</text>
-      <text x="153.5" y="89">97 × 166</text>
-      <text x="224" y="32">16.1 · полка</text>
-      <text x="224" y="39">40 × 66</text>
-      <text x="224" y="100">16.1 · полка</text>
-      <text x="224" y="107">40 × 66</text>
-      <text x="58" y="192">16.1 · пластина стойки</text>
-      <text x="58" y="199">104 × 46</text>
-      <text x="164" y="192">16.1 · пластина стойки</text>
-      <text x="164" y="199">104 × 46</text>
-      <text x="58" y="240">16.1 · пластина стойки</text>
-      <text x="58" y="247">104 × 46</text>
-      <text x="164" y="240">16.1 · пластина стойки</text>
-      <text x="164" y="247">104 × 46</text>
+      <text class="small" x="0" y="-17">0</text>
+      <g class="small cut-number">
+        <text x="167.5" y="-17">167,5</text>
+        <text x="336.5" y="-17">336,5</text>
+      </g>
+      <text x="83" y="45">Поз. 8 · правая</text>
+      <text x="83" y="66">166 × 79</text>
+      <text x="252" y="45">Поз. 8 · левая</text>
+      <text x="252" y="66">166 × 79</text>
+      <text x="760" y="48">Остаток</text>
+      <text x="760" y="69">1153,5 мм</text>
+      <text x="500" y="135">1500</text>
+      <text transform="translate(1520 52.5) rotate(-90)">105</text>
     </g>
-    <path class="dimension" d="M 0 271 V 280 M 250 271 V 280 M 0 277 H 250 M -1 278 l 2 -2 M 249 278 l 2 -2 M -1 0 H -10 M -1 270 H -10 M -7 0 V 270 M -8 1 l 2 -2 M -8 271 l 2 -2"/>
-    <text class="label" x="125" y="275.5">250</text>
-    <text class="label" transform="translate(-8.5 135) rotate(-90)">270</text>
+    <path class="dimension" d="M -10 109 V 124 M 1490 109 V 124 M -10 121 H 1490 M -13 124 l 6 -6 M 1487 124 l 6 -6 M 1504 0 H 1528 M 1504 105 H 1528 M 1524 0 V 105 M 1521 3 l 6 -6 M 1521 108 l 6 -6"/>
   </g>
-  <text x="15" y="314">Пунктир — чистовой габарит; от него до кромки заготовки 3 мм.</text>
-  <text x="15" y="321">Красная линия — ось общего пропила 2 мм. До чистовой кромки 4 мм.</text>
-  <text x="15" y="328">Координаты левых верхних углов заготовок: X вправо, Y вниз от угла листа.</text>
-  <text x="15" y="335">Плиты: (6; 4), (105; 4). Полки: (204; 4), (204; 72).</text>
-  <text x="15" y="342">Пластины стоек: (6; 172), (112; 172), (6; 220), (112; 220).</text>
-  <text x="15" y="349">Сначала разделить лист на три ряда. Ступеньки 6 × 26 разметить отдельно до сварки.</text>
+  <text x="45" y="302">1. Подровнять короткий торец полосы (отведено 10 мм вместе с пропилом) и принять его за X = 0.</text>
+  <text x="45" y="328">2. Поперечные резы диском 3 мм — по осям 167,5 и 336,5 мм. Получаются два отрезка длиной 166 мм.</text>
+  <text x="45" y="354">3. Каждый отрезок обрезать по ширине до 79 мм. Продольную кромку размечать по линейке, не копируя край полосы.</text>
+  <text x="45" y="380">Пунктир — чистовой контур 160 × 73. Припуск 3 мм на кромку включён в заготовку 166 × 79. После фрезеровки t = 9 мм.</text>
+  <text x="45" y="406">Красная линия — ось пропила 3 мм. В заготовке остаются припуски по 3 мм на торцы и боковые кромки.</text>
+  <text x="45" y="432">Кронштейны 16.1 из этой полосы не режутся: материал Д16Т, см. спецификацию.</text>
 </svg>
