@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.7682291665
+2461393.795972222
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.7682407405
+2461393.7959837965
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{04ABFFD5-6B50-402C-B931-2D57C4112E4A}
+{9FB71DE7-E056-40F0-B341-94B39DC2261C}
   9
 $VERSIONGUID
   2
-{85DEF19E-5A09-436A-9F9A-1AAF9CFBB701}
+{6D151978-8165-46D7-ABA9-02013BA2CC45}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -85617,7 +85617,7 @@ AcDbText
  40
 6.3
   1
-Stol: Al 18 + MDF 10 + zhertv. 10->9
+Stol: D16T 18 + MDF 10 + zhertv. 10->9
   7
 CHERT
  11
@@ -88593,7 +88593,7 @@ AcDbText
  40
 6.3
   1
-Al
+D16T
   7
 CHERT
  11
@@ -89233,7 +89233,7 @@ AcDbText
  40
 6.3
   1
-Al
+D16T
   7
 CHERT
  11
@@ -90257,7 +90257,7 @@ AcDbText
  40
 6.3
   1
-1. Komponovka, spec. v2.3. Bazu so stolom i portal - sm. otd. chertezhi.
+1. Komponovka, spec. v2.4. Bazu so stolom i portal - sm. otd. chertezhi.
   7
 CHERT
  11
@@ -90953,7 +90953,7 @@ AcDbText
  40
 8.75
   1
-Komponovka. Pole 300x200, Z 60. Spec. v2.3
+Komponovka. Pole 300x200, Z 60. Spec. v2.4
   7
 CHERT
  11
@@ -92227,7 +92227,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:26:15.857230+00:00
+1.4.5 @ 2026-12-18T13:06:12.768092+00:00
   0
 VISUALSTYLE
   5
@@ -98789,7 +98789,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:26:16.137321+00:00
+1.4.5 @ 2026-12-18T13:06:13.043076+00:00
   0
 ENDSEC
   0

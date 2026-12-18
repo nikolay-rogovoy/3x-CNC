@@ -23,8 +23,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 OUT = Path(__file__).resolve().parent / "чертёж-станка"
-REVISION = "v2.3"
-PLATE_ALLOY = "6082-T651"
+REVISION = "v2.4"
+PLATE_ALLOY = "Д16Т"
 
 # --- Покупные узлы ---
 RAIL_W, RAIL_H, CAR_W, CAR_L, CAR_H = 15, 15, 34, 61.4, 28   # HGR15 / HGH15CA
@@ -749,7 +749,7 @@ BOM = [
     (1, "Лонжерон базы, проф. 40×80 паз 8", f"L={BASE_L}", 2, "6060-T6"),
     (2, "Поперечина базы, проф. 40×80", "L=400", 2, "задняя с отв."),
     (3, "Балка стола, проф. 40×80", f"L={BASE_L - 2 * CROSS_D}", 2, ""),
-    (4, f"Стол: Al {TABLE_PLATE_T} + МДФ {TABLE_MDF_T} + жертв. {SPOILBOARD_BLANK_T}->{SPOILBOARD_FINISH_T}",
+    (4, f"Стол: Д16Т {TABLE_PLATE_T} + МДФ {TABLE_MDF_T} + жертв. {SPOILBOARD_BLANK_T}->{SPOILBOARD_FINISH_T}",
      "300×200", 1, "M6 шаг 50"),
     (5, "Полоса посадочная под рельс", f"30×{STRIP:g}", 4, "полоса 6, шлифовать"),
     (6, "Рельс HGR15, ось Y", f"L={Y_RAIL_L}", 2, ""),
@@ -768,11 +768,11 @@ BOM = [
     (19, "Плиты BK/BF X и моторов X, Z", "", 4, "19.1-19.4"),
     (20, "ШВП DFU1605-4 C7, ось X", f"L={SCREW_X_L:g}", 1, "преднатяг"),
     (21, "Каретка HGH15CA, ось X", "", 4, "шаг 80"),
-    (22, "Суппорт X", f"{SADDLE_W}×{SADDLE_Z1 - SADDLE_Z0}×{SADDLE_T}", 1, "Al"),
+    (22, "Суппорт X", f"{SADDLE_W}×{SADDLE_Z1 - SADDLE_Z0}×{SADDLE_T}", 1, PLATE_ALLOY),
     (23, "ШВП DFU1605 C7, ось Z", f"L={SCREW_Z_L:g}", 1, "без BF12"),
     (24, "Опора регулируемая", "диам. 30", 4, ""),
     (25, "Каретка HGH15CA, ось Z", "", 4, "шаг 80"),
-    (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, "Al"),
+    (26, "Плита Z с окном под гайку", f"{ZPLATE_W}×{ZPLATE_L}×{ZPLATE_T}", 1, PLATE_ALLOY),
     (27, "Рельс HGR15, ось Z", f"L={Z_RAIL_L}", 2, ""),
     (28, "Держатель шпинделя YD80", "136×105×120", 1, "покупной"),
     (29, "Шпиндель GDF80-24Z/1.5, ER11", "диам. 80", 1, "s VFD 220 V"),

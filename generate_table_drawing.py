@@ -329,7 +329,7 @@ ASM_BOM = [
     ("2.1", "Poperechina perednyaya, profil 40x80", "L=400", 1, "list 2"),
     ("2.2", "Poperechina zadnyaya, profil 40x80", "L=400", 1, "list 2"),
     ("3", "Balka stola, profil 40x80", f"L={g.BASE_L - 2 * g.CROSS_D}", 2, "list 2"),
-    ("4.1", f"Plita stola, Al {g.PLATE_ALLOY}", f"300x200x{g.TABLE_PLATE_T}", 1, "list 2"),
+    ("4.1", f"Plita stola, {g.PLATE_ALLOY}", f"300x200x{g.TABLE_PLATE_T}", 1, "list 2"),
     ("4.2", "Osnovanie stola, MDF", f"300x200x{g.TABLE_MDF_T}", 1, "list 2"),
     ("4.3", "Zhertvennyj sloj, MDF", f"300x200x{g.SPOILBOARD_BLANK_T}", 1, f"v {g.SPOILBOARD_FINISH_T}"),
     ("5", "Polosa posadochnaya, stal", "400x30x5,5", 2, "list 2"),
@@ -618,7 +618,7 @@ def details(msp, ox):
 
     # ---- поз. 4.1: плита стола, 1:2.5 ----
     d = Det(msp, ox + 45, 52, 2.5)
-    d.title(f"Poz. 4.1  Plita stola, Al {g.PLATE_ALLOY}   1 sht.   M 1:2,5", dv=106)
+    d.title(f"Poz. 4.1  Plita stola, {g.PLATE_ALLOY}   1 sht.   M 1:2,5", dv=106)
     d.rect(0, 0, 300, 200)
     for i in range(6):
         for j in range(4):
@@ -674,7 +674,7 @@ def details(msp, ox):
         "   bez shlifovki. 32: t = 5,8...6,0, shlif.",
         "   parno. Neploskostnost <= 0,05;",
         "   kromki pritupit.",
-        f"4. Plita 4.1: prokat Al {g.PLATE_ALLOY}, t = 20.",
+        f"4. Plita 4.1: prokat {g.PLATE_ALLOY}, t = 20.",
         "   Posle frezerovki ploskostnost <= 0,05; M6 skvoz.",
         "5. Pazy profilej - uslovno.",
     ], step=4.4)

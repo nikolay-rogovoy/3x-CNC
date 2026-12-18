@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.7682407405
+2461393.7959837965
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.768252315
+2461393.7959837965
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{53AC494B-82B2-4CD3-A784-9CD6603B9898}
+{4FF758D0-1BED-44EB-9AD3-18C353B80D76}
   9
 $VERSIONGUID
   2
-{C0386C69-77BE-419E-990A-8F3E3307932B}
+{2100E713-E992-4861-B3B0-B49B5FA499B4}
   9
 $EXTNAMES
 290
@@ -263421,7 +263421,7 @@ AcDbText
  40
 2.5
   1
-Support X, Al 6082-T651
+Support X, D16T
   7
 CHERT
  11
@@ -263901,7 +263901,7 @@ AcDbText
  40
 2.5
   1
-Plita Z, Al 6082-T651
+Plita Z, D16T
   7
 CHERT
  11
@@ -267293,7 +267293,7 @@ AcDbText
  40
 2.5
   1
-   Z vnizu. Spec. v2.3. Baza so stolom - otd. chertezh.
+   Z vnizu. Spec. v2.4. Baza so stolom - otd. chertezh.
   7
 CHERT
  11
@@ -268853,7 +268853,7 @@ AcDbText
  40
 2.975
   1
-Spec. v2.3. Detali - listy 2, 3
+Spec. v2.4. Detali - listy 2, 3
   7
 CHERT
  11
@@ -277481,7 +277481,7 @@ AcDbText
  40
 3.5
   1
-Poz. 22  Support X, Al 6082-T651   1 sht.   M 1:2
+Poz. 22  Support X, D16T   1 sht.   M 1:2
   7
 CHERT
  11
@@ -280865,7 +280865,7 @@ AcDbText
  40
 3.5
   1
-Poz. 26  Plita Z, Al 6082-T651   1 sht.   M 1:2
+Poz. 26  Plita Z, D16T   1 sht.   M 1:2
   7
 CHERT
  11
@@ -283529,7 +283529,7 @@ AcDbText
  40
 2.5
   1
-2. Plity 22, 26: prokat Al 6082-T651, t = 20;
+2. Plity 22, 26: prokat D16T, t = 20;
   7
 CHERT
  11
@@ -284321,7 +284321,7 @@ AcDbText
  40
 2.975
   1
-Spec. v2.3. Sborka - list 1
+Spec. v2.4. Sborka - list 1
   7
 CHERT
  11
@@ -301889,7 +301889,7 @@ AcDbText
  40
 2.975
   1
-Spec. v2.3. Sborka - list 1
+Spec. v2.4. Sborka - list 1
   7
 CHERT
  11
@@ -303131,7 +303131,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:26:16.182411+00:00
+1.4.5 @ 2026-12-18T13:06:13.056382+00:00
   0
 VISUALSTYLE
   5
@@ -309693,7 +309693,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T12:26:17.030381+00:00
+1.4.5 @ 2026-12-18T13:06:13.915142+00:00
   0
 ENDSEC
   0

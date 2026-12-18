@@ -264,10 +264,10 @@ ASM_BOM = [
     ("19.4", "Plita motora Z, D16T", f"70x80x{g.Z_MOTOR_PLATE_T}", 1, "list 3"),
     ("20", "SHVP DFU1605-4 C7 (os X)", f"L={g.SCREW_X_L:g}", 1, "pokup."),
     ("21", "Karetka HGH15CA (os X)", "", 4, "pokup."),
-    ("22", f"Support X, Al {g.PLATE_ALLOY}", f"200x{g.SADDLE_Z1 - g.SADDLE_Z0:g}x{g.SADDLE_T}", 1, "list 2"),
+    ("22", f"Support X, {g.PLATE_ALLOY}", f"200x{g.SADDLE_Z1 - g.SADDLE_Z0:g}x{g.SADDLE_T}", 1, "list 2"),
     ("23", "SHVP DFU1605 C7 (os Z)", f"L={g.SCREW_Z_L:g}", 1, "pokup."),
     ("25", "Karetka HGH15CA (os Z)", "", 4, "pokup."),
-    ("26", f"Plita Z, Al {g.PLATE_ALLOY}", f"180x240x{g.ZPLATE_T}", 1, "list 2"),
+    ("26", f"Plita Z, {g.PLATE_ALLOY}", f"180x240x{g.ZPLATE_T}", 1, "list 2"),
     ("27", "Rels HGR15 (os Z)", "L=220", 2, "pokup., E=20"),
     ("28", "Derzhatel shpindelya Darxton YD80", "136x105x120", 1, "pokup., list 3"),
     ("29", "Shpindel GDF80-24Z/1.5, ER11, D80", "L=238", 1, "pokup."),
@@ -478,7 +478,7 @@ def sheet2(msp, ox):
 
     # ---- поз. 22: суппорт ----
     d = Det(msp, ox + 400, 32, 2)
-    d.title(f"Poz. 22  Support X, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=168)
+    d.title(f"Poz. 22  Support X, {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=168)
     H22 = g.SADDLE_Z1 - g.SADDLE_Z0
     d.rect(0, 0, 200, H22)
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
@@ -516,7 +516,7 @@ def sheet2(msp, ox):
 
     # ---- поз. 26: плита Z ----
     d = Det(msp, ox + 630, 280, 2)
-    d.title(f"Poz. 26  Plita Z, Al {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=146)
+    d.title(f"Poz. 26  Plita Z, {g.PLATE_ALLOY}   1 sht.   M 1:2", dv=146)
     poly(d, [(0, 0), (180, 0), (180, 240), (116, 240), (116, 75), (64, 75), (64, 240), (0, 240)])
     E = [(90 + sx * 75, v) for sx in (-1, 1) for v in (30, 90, 150, 210)]
     Fh = [(90 + sx * g.YD80_HOLE_X, v) for sx in (-1, 1) for v in g.YD80_HOLE_ROWS]
@@ -548,7 +548,7 @@ def sheet2(msp, ox):
         "TEHNICHESKIE TREBOVANIYA K DETALYAM (LISTY 2, 3)",
         "1. Razmery v mm, D - diametr. Neukazannye predelnye",
         "   otkloneniya +-0,2; koordinaty otverstij +-0,1.",
-        f"2. Plity 22, 26: prokat Al {g.PLATE_ALLOY}, t = 20;",
+        f"2. Plity 22, 26: prokat {g.PLATE_ALLOY}, t = 20;",
         "   frezerovat obe ploskosti v 18 +-0,1,",
         "   ploskostnost kazhdoj storony <= 0,05 na detali.",
         "3. Truba 17: stal 100x50x4, shov truby - na nizhnej",
