@@ -58,7 +58,6 @@ BEAM_TOP_LEN = BEAM_LEN + 40
 BEAM_WALL = 4               # балка X: стальная труба 100x50x4
 BEAM_Z0 = 270
 GANTRY_PLATE_T = 9         # опорная плита портала (поз. 8): лист 10, фрезеровать в 9
-NUT_BR_H, NUT_BR_T, NUT_BR_SHELF = 106, 19, 8  # кронштейн 16.1: высота, стойка, полка (после фрезеровки)
 X_RAIL_L = 480
 X_RAIL_DZ = 32              # рельсы X: ±32 от оси балки
 X_BK_THREAD_START = BEAM_LEN / 2
@@ -79,6 +78,11 @@ DSG_L, DSG_W, DSG_H = 40, 52, 40  # вдоль X, по Z, от подошвы п
 DSG_AXIS_H, DSG_CHAMFER = 20, 12
 DSG_MOUNT_X, DSG_MOUNT_Z = 24, 40
 DSG_BOLT_CIRCLE, DSG_M5_DEPTH = 38, 12
+DSG_FACE_HOLES = tuple(
+    (DSG_BOLT_CIRCLE / 2 * math.sin(math.radians(angle)),
+     s * DSG_BOLT_CIRCLE / 2 * math.cos(math.radians(angle)))
+    for s in (-1, 1) for angle in (-45, 0, 45)
+)  # поперёк подошвы и вдоль подошвы, от оси отверстия Ø28
 DSG_SPACER_BLANK = 20
 DSG_SADDLE_CBORE, DSG_SADDLE_CBORE_DEPTH = 9, 5.5
 DSG_MOUNT_SCREW_L = 60
@@ -117,9 +121,15 @@ Y_BF_SHOULDER = BF_YC + BF_BEARING_W / 2
 SCREW_Y = (Y_BF_SHOULDER - BF_END, COUPLING_Y[0] + BK_STUB)
 SCREW_Y_L = SCREW_Y[1] - SCREW_Y[0]
 Y_NUT_FACE = -51           # передняя грань стойки 16.1 относительно центра плиты 8
-Y_BR_SHELF_START = -72
-Y_BR_SHELF_L = 60
-Y_BR_MOUNT_ROWS = (16, 60) # от передней кромки плиты 8
+Y_BR_STAND_X = Y_AXIS_X + DSG_AXIS_H      # внутренняя грань стойки — подошва DSG
+Y_BR_STAND_T, Y_BR_STAND_Z0 = 9, 18
+Y_BR_LAP_T, Y_BR_LAP_H = 10, 46
+Y_BR_MOUNT_X = Y_BR_STAND_X - Y_BR_LAP_T / 2 - 1  # отступ от шва внутренней щеки
+Y_BR_HOLES = ((DSG_L - DSG_MOUNT_X) / 2, (DSG_L + DSG_MOUNT_X) / 2)  # от переднего торца
+Y_BR_MOUNT_ROWS = tuple(80 + Y_NUT_FACE + y for y in Y_BR_HOLES)      # от передней кромки плиты 8
+Y_BR_LAP_ROWS = (94, 108)
+Y_BR_TOP_TAP, Y_BR_TOP_DRILL = 13, 16
+Y_BR_TOP_SCREW, Y_BR_LAP_SCREW, Y_BR_DSG_SCREW = 20, 18, 12
 # Вылет оси шпинделя вперёд от центра опорной плиты gantry
 BF = UPRIGHT_D / 2 + BEAM_D - UPRIGHT_SHIFT      # центр плиты -> передняя грань балки
 SADDLE_REAR = STRIP + CAR_H                      # передняя грань балки -> тыл суппорта
@@ -260,17 +270,43 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         for xx in (s * 194, s * 240):
             a(P(15, "щека", "Uzly", "gantry", sorted((xx, xx + s * 6)), (fc - 80, fc + 80), (foot_z + GANTRY_PLATE_T, foot_z + GANTRY_PLATE_T + 100)))
         ax = s * Y_AXIS_X
-        # кронштейн 16.1 сварной, всё из листа 10: стойка 2 пластины, передняя грань фрезеруется в 19;
-        # полка фрезеруется в 8; выше верха профиля сужен (край стола)
+        # Стойка и накладка 16.1 в полный нахлёст, подошва DSG вертикальна.
         face = fc + Y_NUT_FACE
-        by = (face, face + NUT_BR_T)
-        sh = foot_z - NUT_BR_SHELF
-        a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 20, ax + s * 20)), by, (foot_z - NUT_BR_H, BASE_TOP), "", True))
-        a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 14, ax + s * 20)), by, (BASE_TOP, sh), "", True))
-        a(P(16, "кронштейн гайки Y", "Uzly", "gantry", sorted((ax - s * 14, ax + s * 20)), (fc + Y_BR_SHELF_START, fc + Y_BR_SHELF_START + Y_BR_SHELF_L), (sh, foot_z), "", True))
+        by = (face, face + DSG_L)
+        stand_outer = Y_BR_STAND_X + Y_BR_STAND_T
+        lap_inner = Y_BR_STAND_X - Y_BR_LAP_T
+        a(P(16, "стойка DSG Y", "Uzly", "gantry", sorted((s * Y_BR_STAND_X, s * stand_outer)),
+            by, (Y_BR_STAND_Z0, foot_z), hidden=True))
+        a(P(16, "накладка DSG Y", "Uzly", "gantry", sorted((s * lap_inner, s * Y_BR_STAND_X)),
+            by, (foot_z - Y_BR_LAP_H, foot_z), hidden=True))
+        a(P(16, "держатель DSG Y", "Uzly", "gantry", sorted((s * (Y_BR_STAND_X - DSG_H), s * Y_BR_STAND_X)),
+            by, (Y_AXIS_Z - DSG_W / 2, Y_AXIS_Z + DSG_W / 2), hidden=True))
         a(cyl(9, "гайка Y", "SHVP", "gantry", "y", ax, Y_AXIS_Z, NUT_R, face, face + XY_NUT_L - FLANGE_T, True))
-        # фланец гайки D48 с лысками 40 (лыски по X)
-        a(P(9, "фланец гайки Y", "SHVP", "gantry", (ax - FLANGE_FLAT, ax + FLANGE_FLAT), (face - FLANGE_T, face), (Y_AXIS_Z - FLANGE_R, Y_AXIS_Z + FLANGE_R), "", True))
+        # Лыски параллельны вертикальной подошве DSG: 40 по X, Ø48 по Z.
+        a(P(9, "фланец гайки Y", "SHVP", "gantry", (ax - FLANGE_FLAT, ax + FLANGE_FLAT),
+            (face - FLANGE_T, face), (Y_AXIS_Z - FLANGE_R, Y_AXIS_Z + FLANGE_R), hidden=True))
+        if fasteners:
+            top = foot_z + GANTRY_PLATE_T
+            for u in Y_BR_HOLES:
+                yy = face + u
+                a(cyl(52, "винт M5x20 K12 Y", "Krepezh", "gantry", "z", s * Y_BR_MOUNT_X, yy, 2.5,
+                      top - Y_BR_TOP_SCREW, top, True))
+                a(cyl(52, "головка K12 Y", "Krepezh", "gantry", "z", s * Y_BR_MOUNT_X, yy, 4.25,
+                      top, top + K11_HEAD_H))
+                for zz in Y_BR_LAP_ROWS:
+                    a(cyl(57, "винт M5x18 K17 Y", "Krepezh", "gantry", "x", yy, zz, 2.5,
+                          s * lap_inner, s * (lap_inner + Y_BR_LAP_SCREW), True))
+                    a(cyl(57, "головка K17 Y", "Krepezh", "gantry", "x", yy, zz, 4.25,
+                          s * (lap_inner - K11_HEAD_H), s * lap_inner, True))
+                seat = stand_outer - DSG_SADDLE_CBORE_DEPTH
+                for zz in (Y_AXIS_Z - DSG_MOUNT_Z / 2, Y_AXIS_Z + DSG_MOUNT_Z / 2):
+                    a(cyl(58, "винт M5x12 K18 Y", "Krepezh", "gantry", "x", yy, zz, 2.5,
+                          s * (seat - Y_BR_DSG_SCREW), s * seat, True))
+                    a(cyl(58, "головка K18 Y в цековке", "Krepezh", "gantry", "x", yy, zz, 4.25,
+                          s * seat, s * (seat + K11_HEAD_H), True))
+            for dx, dz in DSG_FACE_HOLES:
+                a(cyl(51, "головка K11 Y", "Krepezh", "gantry", "y", ax + dx, Y_AXIS_Z + dz, 4.25,
+                      face - FLANGE_T - K11_HEAD_H, face - FLANGE_T, True))
     a(P(17, "балка X", "Rama", "gantry", (-BEAM_LEN / 2, BEAM_TOP_LEN - BEAM_LEN / 2),
         (bf, bf + BEAM_D), (BEAM_Z0, BEAM_Z0 + BEAM_H), bottom_right_x=BEAM_LEN / 2))
     bc = BEAM_Z0 + BEAM_H / 2
@@ -379,7 +415,7 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
 
 # Намеренные контакты между группами (винт в гайке, каретка на рельсе, опора на винте и т. п.)
 ALLOWED = [
-    ("винт Y", "гайка Y"), ("винт Y", "кронштейн гайки Y"), ("винт Y", "фланец гайки Y"),
+    ("винт Y", "гайка Y"), ("винт Y", "держатель DSG Y"), ("винт Y", "фланец гайки Y"),
     ("рельс Y", "каретка Y"), ("рельс X", "каретка X"), ("рельс Z", "каретка Z"),
     ("винт X", "гайка X"), ("винт X", "держатель DSG1605"),  # через посадку Ø28
     ("винт X", "фланец гайки X"),
@@ -410,6 +446,10 @@ def check_collisions():
     dsg_engagement = DSG_MOUNT_SCREW_L - (SADDLE_T - DSG_SADDLE_CBORE_DEPTH + 2 * DSG_SPACER_T)
     assert 1.5 * 5 <= dsg_engagement < DSG_M5_DEPTH, "Некорректный заход K16 в резьбу DSG"
     assert DSG_SADDLE_CBORE_DEPTH >= K11_HEAD_H, "Головка K16 выступает из суппорта"
+    assert 0 < Y_BR_TOP_SCREW - GANTRY_PLATE_T < Y_BR_TOP_TAP
+    assert max(Y_BR_LAP_ROWS) + 2.5 < BASE_TOP + STRIP + CAR_H - Y_BR_TOP_DRILL
+    assert 0 < Y_BR_LAP_SCREW - Y_BR_LAP_T < Y_BR_STAND_T
+    assert 0 < Y_BR_DSG_SCREW - (Y_BR_STAND_T - DSG_SADDLE_CBORE_DEPTH) < DSG_M5_DEPTH
     y_front_reserve, y_rear_reserve = 3, 5
     holder_from_nose = ZPLATE_FROM_TIP + YD80_Z0 - STICKOUT
     assert SPINDLE_SEAT_START <= holder_from_nose
@@ -719,7 +759,7 @@ BOM = [
     (13, "Мотор NEMA 23, 76 мм (X, Y×2, Z)", "1,9 Н·м", 4, "3 А"),
     (14, "Стойка, проф. 40×80", f"L={BEAM_Z0 + BEAM_H - (BASE_TOP + STRIP + CAR_H + GANTRY_PLATE_T):g}", 2, ""),
     (15, "Щека-косынка", "t=6", 4, "сталь"),
-    (16, "Кронштейн гайки (X, Y×2, Z)", "", 4, "16.2 DSG + Al"),
+    (16, "Кронштейн гайки (X, Y×2, Z)", "", 4, "DSG на X/Y"),
     (17, "Балка X, труба 100×50×4", f"L={BEAM_LEN}/{BEAM_TOP_LEN}", 1, "сталь Ст3, низ/верх"),
     (18, "Рельс HGR15, ось X", f"L={X_RAIL_L}", 2, ""),
     (19, "Плиты BK/BF X и моторов X, Z", "", 4, "19.1-19.4"),
