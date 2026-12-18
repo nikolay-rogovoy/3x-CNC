@@ -53,7 +53,8 @@ Y_RAIL_L, Y_RAIL_Y0 = 400, 130
 BASE_FRONT, BASE_REAR = -10, 565
 BASE_L = BASE_REAR - BASE_FRONT
 CROSS_D = 40
-BEAM_LEN, BEAM_H, BEAM_D = 480, 100, 50
+BEAM_LEN, BEAM_H, BEAM_D = 480, 100, 50   # длина по низу; база привода X
+BEAM_TOP_LEN = BEAM_LEN + 40
 BEAM_WALL = 4               # балка X: стальная труба 100x50x4
 BEAM_Z0 = 270
 GANTRY_PLATE_T = 9         # опорная плита портала (поз. 8): лист 10, фрезеровать в 9
@@ -64,6 +65,8 @@ X_BK_THREAD_START = BEAM_LEN / 2
 X_COUPLING = (X_BK_THREAD_START + BK_THREAD, X_BK_THREAD_START + BK_THREAD + 30)
 X_BK_HOUSING_END = X_COUPLING[0] - BK_LOCKNUT
 X_BK_PLATE_START = 195
+X_EXTENSION_MOUNT = 260
+X_EXTENSION_MOUNT_DY = 15
 X_BK_MOUNT = X_BK_HOUSING_END - BK_BODY + BK_L / 2 - X_BK_PLATE_START
 X_MOTOR_FACE = X_COUPLING[1] + 7
 X_BF_CENTER = -230
@@ -139,8 +142,14 @@ class P:
     x: tuple
     y: tuple
     z: tuple
-    axis: str = ""          # "" — параллелепипед; "x"/"y"/"z" — цилиндр
+    axis: str = ""          # "x"/"y"/"z" — цилиндр; "" — призма
     hidden: bool = False    # показывать невидимые участки штрихом
+    bottom_right_x: float | None = None  # скос правого торца призмы в плоскости XZ
+
+    def right_x(self, z):
+        if self.bottom_right_x is None:
+            return self.x[1]
+        return self.bottom_right_x + (self.x[1] - self.bottom_right_x) * (z - self.z[0]) / (self.z[1] - self.z[0])
 
 
 def cyl(pos, name, layer, group, axis, c1, c2, r, a0, a1, hidden=False):
@@ -253,7 +262,8 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
         a(cyl(9, "гайка Y", "SHVP", "gantry", "y", ax, Y_AXIS_Z, NUT_R, face, face + XY_NUT_L - FLANGE_T, True))
         # фланец гайки D48 с лысками 40 (лыски по X)
         a(P(9, "фланец гайки Y", "SHVP", "gantry", (ax - FLANGE_FLAT, ax + FLANGE_FLAT), (face - FLANGE_T, face), (Y_AXIS_Z - FLANGE_R, Y_AXIS_Z + FLANGE_R), "", True))
-    a(P(17, "балка X", "Rama", "gantry", (-BEAM_LEN / 2, BEAM_LEN / 2), (bf, bf + BEAM_D), (BEAM_Z0, BEAM_Z0 + BEAM_H)))
+    a(P(17, "балка X", "Rama", "gantry", (-BEAM_LEN / 2, BEAM_TOP_LEN - BEAM_LEN / 2),
+        (bf, bf + BEAM_D), (BEAM_Z0, BEAM_Z0 + BEAM_H), bottom_right_x=BEAM_LEN / 2))
     bc = BEAM_Z0 + BEAM_H / 2
     for s in (-1, 1):
         rz = bc + s * X_RAIL_DZ
@@ -323,6 +333,11 @@ def build(tx=0.0, ty=None, tz=0.0, fasteners=False, sleeves=False):
     a(cyl(29, "гайка цанги", "Golova", "head", "z", tx, axis_y, 12, nose - ER11_PROJECTION, nose))
     a(cyl(29, "инструмент", "Golova", "head", "z", tx, axis_y, 2, z, nose - ER11_PROJECTION))
     if fasteners:
+        for dy in (-X_EXTENSION_MOUNT_DY, X_EXTENSION_MOUNT_DY):
+            a(cyl(48, "винт M5x16 K8, вылет", "Krepezh", "gantry", "z",
+                  X_EXTENSION_MOUNT, x_axis_y + dy, 2.5, top - 6, top + 10, True))
+            a(cyl(48, "потайная головка K8, вылет", "Krepezh", "gantry", "z",
+                  X_EXTENSION_MOUNT, x_axis_y + dy, 5, top + 7.5, top + 10))
         bc_y = bf + BEAM_D                       # тыл балки = перед стойки
         for s in (-1, 1):
             x0 = s * 220
@@ -350,7 +365,10 @@ ALLOWED = [
 
 
 def overlap(a, b, eps=1e-6):
-    return all(min(getattr(a, k)[1], getattr(b, k)[1]) - max(getattr(a, k)[0], getattr(b, k)[0]) > eps for k in "xyz")
+    z = min(a.z[1], b.z[1])
+    return (z - max(a.z[0], b.z[0]) > eps
+            and min(a.y[1], b.y[1]) - max(a.y[0], b.y[0]) > eps
+            and min(a.right_x(z), b.right_x(z)) - max(a.x[0], b.x[0]) > eps)
 
 
 def xy_clearances():
@@ -437,8 +455,9 @@ def sub_intervals(iv, cuts):
 
 
 class Occl:
-    def __init__(self, u, v, depth, circle):
+    def __init__(self, u, v, depth, circle, bottom_right=None):
         self.u, self.v, self.depth, self.circle = u, v, depth, circle
+        self.bottom_right = bottom_right
 
     def chord_h(self, v):
         """Интервал по u, перекрытый на горизонтали v."""
@@ -450,7 +469,12 @@ class Occl:
                 return None
             w = math.sqrt(r * r - d * d)
             return cu - w, cu + w
-        return self.u if self.v[0] < v < self.v[1] else None
+        if not self.v[0] < v < self.v[1]:
+            return None
+        if self.bottom_right is None:
+            return self.u
+        edge = self.bottom_right + (self.u[1] - self.bottom_right) * (v - self.v[0]) / (self.v[1] - self.v[0])
+        return self.u[0], edge
 
     def chord_v(self, u):
         if self.circle:
@@ -461,7 +485,12 @@ class Occl:
                 return None
             w = math.sqrt(r * r - d * d)
             return cv - w, cv + w
-        return self.v if self.u[0] < u < self.u[1] else None
+        if not self.u[0] < u < self.u[1]:
+            return None
+        if self.bottom_right is None or u <= self.bottom_right:
+            return self.v
+        edge = self.v[0] + (self.v[1] - self.v[0]) * (u - self.bottom_right) / (self.u[1] - self.bottom_right)
+        return edge, self.v[1]
 
     def contains(self, u, v):
         c = self.chord_h(v)
@@ -494,7 +523,8 @@ def draw_view(msp, parts, view, views=None, clip=None):
     occ = []
     for p in parts:
         u, v = uv(p)
-        occ.append(Occl(u, v, depth_of(p), p.axis == axial))
+        occ.append(Occl(u, v, depth_of(p), p.axis == axial,
+                        p.bottom_right_x if view == "front" else None))
 
     def emit(p0, p1, layer):
         if clip:
@@ -522,17 +552,18 @@ def draw_view(msp, parts, view, views=None, clip=None):
                     emit(a, b, "Nevidimye")
             continue
         for v in (v0, v1):
+            right = me.bottom_right if v == v0 and me.bottom_right is not None else u1
             cuts = [c for c in (o.chord_h(v) for o in front_of) if c]
-            vis = sub_intervals((u0, u1), cuts)
+            vis = sub_intervals((u0, right), cuts)
             for a, b in vis:
                 emit((a, v), (b, v), p.layer)
             if p.hidden:
                 pos = u0
-                for a, b in vis + [(u1, u1)]:
+                for a, b in vis + [(right, right)]:
                     if a - pos > 0.05:
                         emit((pos, v), (a, v), "Nevidimye")
                     pos = b
-        for u in (u0, u1):
+        for u in ((u0, u1) if me.bottom_right is None else (u0,)):
             cuts = [c for c in (o.chord_v(u) for o in front_of) if c]
             vis = sub_intervals((v0, v1), cuts)
             for a, b in vis:
@@ -543,6 +574,15 @@ def draw_view(msp, parts, view, views=None, clip=None):
                     if a - pos > 0.05:
                         emit((u, pos), (u, a), "Nevidimye")
                     pos = b
+        if me.bottom_right is not None:
+            # Скос балки: отсекаем участки за передними деталями.
+            cuts = []
+            for o in front_of:
+                seg = clip_segment((me.bottom_right, v0), (u1, v1), (*o.u, *o.v))
+                if seg:
+                    cuts.append((seg[0][1], seg[1][1]))
+            for a, b in sub_intervals((v0, v1), cuts):
+                emit((p.right_x(a), a), (p.right_x(b), b), p.layer)
 
 
 def setup_doc():
@@ -654,7 +694,7 @@ BOM = [
     (14, "Стойка, проф. 40×80", f"L={BEAM_Z0 + BEAM_H - (BASE_TOP + STRIP + CAR_H + GANTRY_PLATE_T):g}", 2, ""),
     (15, "Щека-косынка", "t=6", 4, "сталь"),
     (16, "Кронштейн гайки (X, Y×2, Z)", "", 4, "16.1 сталь сварн.; 16.2–16.3 Al"),
-    (17, "Балка X, труба 100×50×4", f"L={BEAM_LEN}", 1, "сталь Ст3"),
+    (17, "Балка X, труба 100×50×4", f"L={BEAM_LEN}/{BEAM_TOP_LEN}", 1, "сталь Ст3, низ/верх"),
     (18, "Рельс HGR15, ось X", f"L={X_RAIL_L}", 2, ""),
     (19, "Плиты BK/BF X и моторов X, Z", "", 4, "19.1-19.4"),
     (20, "ШВП DFU1605-4 C7, ось X", f"L={SCREW_X_L:g}", 1, "преднатяг"),
@@ -781,7 +821,10 @@ def main():
     dim_v(msp, ty + Y_RAIL_Y0, ty + Y_RAIL_Y0 + Y_RAIL_L, tx - 240, tx - 305)
 
     # --- Размеры: вид спереди ---
-    dim_h(msp, fx - BEAM_LEN / 2, fx + BEAM_LEN / 2, fz + BEAM_Z0 + BEAM_H, fz + 645, f"балка {BEAM_LEN}, рельс {X_RAIL_L}")
+    dim_h(msp, fx - BEAM_LEN / 2, fx + BEAM_TOP_LEN - BEAM_LEN / 2, fz + BEAM_Z0 + BEAM_H,
+          fz + 659, f"{BEAM_TOP_LEN} (верх балки)")
+    dim_h(msp, fx - BEAM_LEN / 2, fx + BEAM_LEN / 2, fz + BEAM_Z0,
+          fz + 641, f"{BEAM_LEN} (низ балки), рельсы {X_RAIL_L}")
     dim_h(msp, fx - 246, fx + overall_x1, fz, fz - 40)
     dim_h(msp, fx - RAIL_X, fx + RAIL_X, fz, fz - 16)
     dim_v(msp, fz, fz + MACHINE_HEIGHT, fx - 246, fx - 300)

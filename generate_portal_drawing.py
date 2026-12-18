@@ -154,7 +154,7 @@ def draw_assembly(msp):
         msp.add_solid([(TX - 7, y0 + sgn * 4 - 1.2), (TX - 7, y0 + sgn * 4 + 1.2), (TX - 10, y0 + sgn * 4)],
                       dxfattribs={"layer": "Rama"})
         text(msp, "B", TX - 14, y0 + sgn * 4 - 1.5, TH)
-    text(msp, "VID SPEREDI", FX + 30, FY + 640 / k, TH * 1.2, align="CENTER")
+    text(msp, "VID SPEREDI", FX + 30, 584, TH * 1.2, align="CENTER")
     text(msp, "VID SVERHU", TX - 60, TY + 80 / k + 18, TH * 1.2, align="CENTER")
     text(msp, "VID SLEVA", SX + 90 / k, SY + 640 / k, TH * 1.2, align="CENTER")
 
@@ -165,7 +165,10 @@ def draw_assembly(msp):
     motor_end = F(g.X_MOTOR_FACE + g.MOTOR_L, 0)[0]
     dimh(msp, F(-246, 0)[0], motor_end, F(0, 129)[1], FY - 14, k, "612 (bez krepezha)")
     dimh(msp, F(-220, 0)[0], F(220, 0)[0], F(0, 116)[1], FY - 7, k, "440 (osi relsov Y)")
-    dimh(msp, F(-240, 0)[0], F(240, 0)[0], F(0, 370)[1], FY + 640 / k - 12, k)
+    dimh(msp, F(-g.BEAM_LEN / 2, 0)[0], F(g.BEAM_TOP_LEN - g.BEAM_LEN / 2, 0)[0],
+         F(0, g.BEAM_Z0 + g.BEAM_H)[1], 577, k, f"{g.BEAM_TOP_LEN} (verh balki)")
+    dimh(msp, F(-g.BEAM_LEN / 2, 0)[0], F(g.BEAM_LEN / 2, 0)[0],
+         F(0, g.BEAM_Z0)[1], 569, k, f"{g.BEAM_LEN} (niz balki)")
     dimv(msp, F(0, 0)[1], F(0, 129)[1], F(-246, 0)[0], F(-246, 0)[0] - 8, k)
     dimv(msp, F(0, 0)[1], F(0, 270)[1], F(-246, 0)[0], F(-246, 0)[0] - 16, k)
     dimv(msp, F(0, 0)[1], F(0, 370)[1], F(-246, 0)[0], F(-246, 0)[0] - 24, k)
@@ -240,7 +243,7 @@ ASM_BOM = [
     ("16.1", "Kronshtejn gajki Y, svarnoj, stal", "40x60x106", 2, "1 + 1 zerk."),
     ("16.2", "Kronshtejn gajki X, Al (kvadrat 40x40)", "40x83x40", 1, "list 3"),
     ("16.3", "Kronshtejn gajki Z, Al", "100x26x30", 1, "list 3"),
-    ("17", "Balka X, truba stal 100x50x4", "L=480", 1, "list 2"),
+    ("17", "Balka X, truba stal 100x50x4", f"{g.BEAM_LEN}/{g.BEAM_TOP_LEN}", 1, "niz/verh; list 2"),
     ("18", "Rels HGR15 (os X)", "L=480", 2, "pokup., E=30"),
     ("19.1", "Plita BK12 X, D16T", "85x60x10", 1, "list 3"),
     ("19.2", "Plita BF12 X, D16T", "40x60x10", 1, "list 3"),
@@ -262,7 +265,7 @@ ASM_BOM = [
     ("K5", "Vint M4x16 DIN 912", "", 32, "karetki X, Z"),
     ("K6", "Vint M4x16 DIN 912", "", 24, "relsy X, Z"),
     ("K7", "Vint M5x12 DIN 7991", "", 18, "polosy 5.2"),
-    ("K8", "Vint M5x16 / M5x20 DIN 7991", "", "8/3", "19.1-19.3 / 19.4"),
+    ("K8", "Vint M5x16 / M5x20 DIN 7991", "", "10/3", "19.1-19.3 / 19.4"),
     ("K9", "Vint M5 DIN 912, dlina po mestu", "", 6, "BK12/BF12"),
     ("K10", "Vint M5x16 / M5x12 DIN 912", "", "4/4", "motory X / Z"),
     ("K11", "Vint M5x16 DIN 912", "", 15, "flantsy gaek"),
@@ -295,7 +298,9 @@ ASM_NOTES = [
     "     POTOM karetki X (K5 speredi) - inache ne dostat;",
     "  g) plita Z 26: relsy 27, derzhatel YD80 28, kronshtejn 16.3;",
     "     rels Z zavesti v karetki Z sverhu;",
-    "  h) BK/BF na plity 19, vint X vyverit: parallelnost",
+    "  h) 2 vinta K8 na vylete 19.1 zatyagivat do ustanovki",
+    "     mufty X i plity motora 19.3. BK/BF na plity 19;",
+    "     vint X vyverit: parallelnost",
     "     relsam <= 0,05 v dvuh ploskostyah (folga pod plity);",
     "     kronshtejny gaek 16 zatyagivat POSLEDNIMI, progonyaya",
     "     karetku iz kraya v kraj; to zhe dlya Y i Z;",
@@ -320,9 +325,11 @@ RAIL_X = [30 + 60 * i for i in range(8)]
 
 def sheet2(msp, ox):
     # ---- поз. 17: балка X ----
+    lb, lt, h, depth = g.BEAM_LEN, g.BEAM_TOP_LEN, g.BEAM_H, g.BEAM_D
+    extension_x = g.X_EXTENSION_MOUNT + lb / 2
     d = Det(msp, ox + 45, 470, 2)
     d.title("Poz. 17  Balka X, truba stal 100x50x4 (GOST 30245, St3sp)   1 sht.   M 1:2", dv=88)
-    d.rect(0, 0, 480, 100)
+    poly(d, [(0, 0), (lb, 0), (lt, h), (0, h)])
     for v in (18, 82):
         for u in STRIP_X:
             d.hole(u, v, 5, thread=True, mark=False)
@@ -332,7 +339,8 @@ def sheet2(msp, ox):
     for u in (20, 460):
         for v in (25, 75):
             d.hole(u, v, 9, layer="Nevidimye", mark=False)
-    d.hdim(0, 480, 100, 28)
+    d.hdim(0, lt, h, 28)
+    d.hdim(0, lb, 0, -26)
     d.hdim(0, 10, 100, 9)
     d.hdim(10, 60, 100, 9)
     d.hdim(60, 420, 100, 9, "6x60=360")
@@ -340,25 +348,27 @@ def sheet2(msp, ox):
     d.hdim(0, 30, 0, -9)
     d.hdim(30, 450, 0, -9, "7x60=420")
     d.hdim(0, 20, 0, -17)
-    d.hdim(460, 480, 0, -17)
+    d.hdim(460, lb, 0, -17)
     d.vdim(0, 18, 0, -8)
     d.vdim(18, 82, 0, -8)
-    d.vdim(0, 25, 480, 8)
-    d.vdim(25, 75, 480, 8)
-    d.vdim(0, 100, 480, 16)
+    d.vdim(0, 25, 0, -17)
+    d.vdim(25, 75, 0, -17)
+    # Высота трубы указана на сечении справа.
+    for v in (25, 75):
+        d.line(460, v, lb + (lt - lb) * v / h + 4, v, "Osevye")
     d.leader(470, 82, 6, 22, "18 otv. M5 skvoz (polosy, K7)")
     d.leader(390, 18, 8, -30, "16 otv. D5 skvoz (pod kontsy vintov relsa)")
-    d.leader(460, 25, -150, -42, "4 otv. D9 v ZADNEJ stenke (skryto)")
-    text(msp, "vid speredi", d.X(0), d.Y(-30), TS)
+    d.leader(460, 25, -150, -43, "4 otv. D9 v ZADNEJ stenke (skryto)")
+    text(msp, "vid speredi", d.X(0), d.Y(-63), TS)
     # сечение трубы
     s = Det(msp, ox + 310, 470, 2)
     s.rect(0, 0, 50, 100)
     w_ = g.BEAM_WALL
     s.rect(w_, w_, 50 - w_, 100 - w_)
     hatch_poly(msp, [s.P(0, 0), s.P(50, 0), s.P(50, 100), s.P(0, 100)], scale=0.35)
-    h = msp.query("HATCH").last
-    h.paths.add_polyline_path([s.P(w_, w_), s.P(50 - w_, w_), s.P(50 - w_, 100 - w_), s.P(w_, 100 - w_)], is_closed=True,
-                              flags=ezdxf.const.BOUNDARY_PATH_OUTERMOST)
+    hatch = msp.query("HATCH").last
+    hatch.paths.add_polyline_path([s.P(w_, w_), s.P(50 - w_, w_), s.P(50 - w_, 100 - w_), s.P(w_, 100 - w_)],
+                                  is_closed=True, flags=ezdxf.const.BOUNDARY_PATH_OUTERMOST)
     s.hdim(0, 50, 100, 8)
     s.vdim(0, 100, 50, 8)
     s.hdim(0, w_, 0, -7)
@@ -366,19 +376,24 @@ def sheet2(msp, ox):
     text(msp, "pered - sleva", s.X(0), s.Y(-24), TS)
     # вид сверху
     d = Det(msp, ox + 45, 388, 2)
-    d.rect(0, 0, 480, 50)
-    d.line(0, 5, 480, 5, "Nevidimye")
-    d.line(0, 45, 480, 45, "Nevidimye")
+    d.rect(0, 0, lt, depth)
+    d.line(lb, 0, lb, depth, "Nevidimye")
+    for v in (g.BEAM_WALL, depth - g.BEAM_WALL):
+        d.line(0, v, lt - (lt - lb) * g.BEAM_WALL / h, v, "Nevidimye")
     top = [(10, 25), (30, 10), (30, 40), (445, 10), (445, 40), (467.5, 25)]
     for u, v in top:
         d.hole(u, v, 5, thread=True, mark=False)
+    for dy in (-g.X_EXTENSION_MOUNT_DY, g.X_EXTENSION_MOUNT_DY):
+        d.hole(extension_x, depth / 2 + dy, 5, thread=True, mark=False)
     d.hdim(0, 10, 50, 8)
     d.hdim(0, 30, 50, 15)
-    d.hdim(445, 480, 50, 15)
-    d.hdim(467.5, 480, 50, 8)
+    d.hdim(445, lb, depth, 15)
+    d.hdim(467.5, lb, depth, 8)
+    d.vdim(0, 10, 0, -8)
     d.vdim(10, 40, 0, -8)
-    d.vdim(0, 25, 480, 8)
-    d.leader(445, 40, -20, 16, "6 otv. M5 v verhnej stenke (plity 19.1, 19.2)")
+    d.vdim(0, 25, lt, 8)
+    d.leader(445, 40, -45, 12, "8 otv. M5 skvoz v verhnej stenke (K8)")
+    d.leader(extension_x, 10, -70, -12, f"2 otv. na vylete: X={extension_x:g}; Y=10, 40")
     text(msp, "vid sverhu (pered - vnizu)", d.X(0), d.Y(-10), TS)
 
     # ---- поз. 5.2: полоса X ----
@@ -516,7 +531,10 @@ def sheet2(msp, ox):
         "   frezerovat obe ploskosti v 18 +-0,1,",
         "   ploskostnost kazhdoj storony <= 0,05 na detali.",
         "3. Truba 17: stal 100x50x4, shov truby - na nizhnej",
-        "   stenke; tortsy podrezat, perpendikulyarnost 0,1;",
+        "   stenke; levyj torets podrezat, perpendikulyarnost 0,1;",
+        "   pravyj skos ostavit otkrytym, bez zaglushki.",
+        "   Dostup k gajkam K1 cherez skos (klyuch 13):",
+        "   30 / 50 ot sreza do osi nizhnej / verhnej gajki.",
         "   grani pod polosy 5.2 i plity 19 - neploskostnost",
         "   <= 0,1, inache frezerovat ili podlivka epoksidnoj;",
         "   otv. v perednej stenke sverlit po polose 5.2 kak",
@@ -722,25 +740,29 @@ def sheet3(msp, ox):
 
     # ---- поз. 19.1 ----
     d = Det(msp, ox + 215, 205, 1)
-    d.title("Poz. 19.1  Plita BK12 X, D16T 10   1 sht.   M 1:1", dv=88)
+    extension_u = g.X_EXTENSION_MOUNT - g.X_BK_PLATE_START
+    d.title("Poz. 19.1  Plita BK12 X, D16T 10   1 sht.   M 1:1", dv=97)
     d.rect(0, 0, 85, 60)
     for v in (7, 53):
         d.hole(g.X_BK_MOUNT, v, 5, thread=True)
-    for u, v in ((10, 15), (10, 45), (32.5, 30)):
+    for u, v in ((10, 15), (10, 45), (32.5, 30),
+                 (extension_u, 30 - g.X_EXTENSION_MOUNT_DY), (extension_u, 30 + g.X_EXTENSION_MOUNT_DY)):
         cbore(d, u, v, 5.5, 10.4, mark=False)
     for v in (22, 38):
         hbore(d, 73, 85, v, 4.2)
     d.hdim(0, 85, 60, 18)
     d.hdim(0, 10, 60, 9)
     d.hdim(0, 32.5, 0, -9)
+    d.hdim(0, extension_u, 0, -16)
     d.hdim(0, g.X_BK_MOUNT, 60, 27)
     d.vdim(0, 7, 0, -8)
     d.vdim(7, 53, 0, -8)
     d.vdim(15, 45, 85, 8)
+    d.vdim(0, 15, 85, 8)
     d.vdim(22, 38, 85, 16)
     d.vdim(0, 60, 85, 24)
     d.leader(g.X_BK_MOUNT, 53, 30, 18, "2 otv. M5 skvoz (BK12)")
-    d.leader(10, 15, -6, -22, "3 otv. D5,5 zenk. D10,4 (K7)")
+    d.leader(extension_u, 15, 8, -36, "5 otv. D5,5 zenk. D10,4x90 sverhu (K8)")
     d.leader(79, 22, 10, -26, "2 otv. M5 gl. 12 v tortse (19.3)")
     text(msp, f"Krepezh BK12: u = {g.X_BK_MOUNT:g}; levyj kraj - k tsentru", d.X(0), d.Y(-32), TS)
 
