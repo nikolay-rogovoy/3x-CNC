@@ -389,7 +389,8 @@ ASM_NOTES = [
     "   (<= 6 mm rezby), inache upretsya v profil.",
     "8. BK12 Y ot ustupa vala: opora 30, stopornaya gajka 12.",
     "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
-    "   Zazory s golovkami: 4,5 do BF12, 21,5 do korpusa BK12.",
+    "   Zazory: %g ot golovok K11 do BF12," % g.xy_clearances()[1][0],
+    "   %g ot tortsa gajki do korpusa BK12." % g.xy_clearances()[1][1],
 ]
 
 

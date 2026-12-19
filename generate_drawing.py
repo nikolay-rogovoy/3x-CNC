@@ -74,7 +74,7 @@ X_BF_CENTER = -230
 X_BF_SHOULDER = X_BF_CENTER + BF_BEARING_W / 2
 SCREW_X = (X_BF_SHOULDER - BF_END, X_COUPLING[0] + BK_STUB)
 SCREW_X_L = SCREW_X[1] - SCREW_X[0]
-X_NUT_FACE = 23           # правая грань кронштейна относительно оси суппорта
+X_NUT_FACE = 29           # правая грань кронштейна относительно оси суппорта
 X_NUT_Z = BEAM_Z0 + BEAM_H + 10 + BKF_CH
 DSG_L, DSG_W, DSG_H = 40, 52, 40  # вдоль X, по Z, от подошвы по Y
 DSG_AXIS_H, DSG_CHAMFER = 20, 12
@@ -122,7 +122,7 @@ BK_YC = COUPLING_Y[0] - BK_LOCKNUT - BK_BODY + BK_L / 2
 Y_BF_SHOULDER = BF_YC + BF_BEARING_W / 2
 SCREW_Y = (Y_BF_SHOULDER - BF_END, COUPLING_Y[0] + BK_STUB)
 SCREW_Y_L = SCREW_Y[1] - SCREW_Y[0]
-Y_NUT_FACE = -51           # передняя грань стойки 16.1 относительно центра плиты 8
+Y_NUT_FACE = -46           # передняя грань стойки 16.1 относительно центра плиты 8
 Y_BR_STAND_X = Y_AXIS_X + DSG_AXIS_H      # внутренняя грань стойки — подошва DSG
 Y_BR_STAND_T, Y_BR_STAND_Z0 = 9, 18
 Y_BR_LAP_T, Y_BR_LAP_H = 10, 46
@@ -141,12 +141,13 @@ TOOL_FROM_SADDLE = CAR_H + ZPLATE_T + YD80_AXIS
 TOOL_OFFSET = BF + SADDLE_FRONT + TOOL_FROM_SADDLE
 Z_LOW = TABLE_TOP           # кончик инструмента на столе
 Z_NUT_TOP = Z_LOW + ZPLATE_FROM_TIP + ZPLATE_L
+Z_SCREW_OVERHANG = 1       # вылет свободного конца за гайку при нижнем положении Z
 Z_BK_GAP = 3               # зазор от головок винтов фланца при полном ходе
 BK_Z0 = Z_NUT_TOP + WORK_Z + K11_HEAD_H + Z_BK_GAP
 Z_BK_MOUNT = BK_Z0 + BK_L / 2 - SADDLE_Z0
 Z_BK_THREAD_START = BK_Z0 + BK_SEAT
 Z_COUPLING = (Z_BK_THREAD_START + BK_THREAD, Z_BK_THREAD_START + BK_THREAD + 30)
-SCREW_Z = (Z_NUT_TOP - NUT_L, Z_COUPLING[0] + BK_STUB)
+SCREW_Z = (Z_NUT_TOP - NUT_L - Z_SCREW_OVERHANG, Z_COUPLING[0] + BK_STUB)
 SCREW_Z_L = SCREW_Z[1] - SCREW_Z[0]
 Z_MOTOR_Z0 = Z_COUPLING[1] + Z_MOTOR_GAP
 SADDLE_Z1 = Z_MOTOR_Z0 - Z_MOTOR_PLATE_T
@@ -795,8 +796,9 @@ NOTES = [
     "    шпиндель, гайка DFU1605, каретка HGH15CA.",
     "9. BK12 X/Y/Z: опора 30, стопорная гайка 12 мм до муфты.",
     "    Зазоры с головками K11, BF12 / корпус BK12:",
-    "    X 3 / 23; Y 4,5 / 21,5 мм.",
+    "    X %g / %g; " % xy_clearances()[0] + "Y %g / %g мм." % xy_clearances()[1],
     f"    Z при ходе {WORK_Z}: {Z_BK_GAP:g} мм до головок, {Z_WINDOW_GAP:g} мм до дна окна.",
+    f"    Z внизу: свободный торец винта выступает за гайку на {Z_SCREW_OVERHANG:g} мм.",
 ]
 
 

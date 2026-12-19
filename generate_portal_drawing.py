@@ -332,8 +332,9 @@ ASM_NOTES = [
     f"   ot flantsa motora do mufty po modeli {g.Z_MOTOR_Z0 - g.Z_COUPLING[1]} mm.",
     "6. BK12 X/Z ot ustupa vala: opora 30, stopornaya gajka 12.",
     "   Naruzhnyj torets gajki sovpadaet s kraem mufty.",
-    "   Zazory X s golovkami K11: 3 do BF12, 23 do korpusa BK12.",
+    "   Zazory X s golovkami K11: %g do BF12, %g do korpusa BK12." % g.xy_clearances()[0],
     f"   Pri hode Z={g.WORK_Z}: {g.Z_BK_GAP:g} do golovok K11, {g.Z_WINDOW_GAP:g} do dna okna.",
+    f"   Z vnizu: torets vinta vystupaet za gajku na {g.Z_SCREW_OVERHANG:g} mm.",
 ]
 
 
@@ -484,9 +485,10 @@ def sheet2(msp, ox):
     A = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (27, 53) for v in (35, 61, 99, 125)]
     B_ = [(100 + sx * dx, v) for sx in (-1, 1) for dx in (62, 88) for v in (27, 53, 107, 133)]
     bracket_center = g.X_NUT_FACE - g.DSG_L / 2
+    bracket_offsets = (bracket_center - g.DSG_MOUNT_X / 2, bracket_center + g.DSG_MOUNT_X / 2)
     dsg_center_z = g.X_NUT_Z - g.SADDLE_Z0
-    C = [(100 + bracket_center + sx * g.DSG_MOUNT_X / 2, dsg_center_z + sz * g.DSG_MOUNT_Z / 2)
-         for sx in (-1, 1) for sz in (-1, 1)]
+    C = [(100 + dx, dsg_center_z + sz * g.DSG_MOUNT_Z / 2)
+         for dx in bracket_offsets for sz in (-1, 1)]
     D = [(100 + sx * 23, g.Z_BK_MOUNT) for sx in (-1, 1)]
     for u, v in A:
         cbore(d, u, v, 4.5, 8, mark=False)
@@ -508,7 +510,8 @@ def sheet2(msp, ox):
     hole_table(msp, ox + 515, 160, [
         ("A", "D4,5, tsek. D8 gl. 6 speredi", 16, "+-27; +-53", "35; 61; 99; 125"),
         ("B", "D4,5, tsek. D8 gl. 6 SZADI", 16, "+-62; +-88", "27; 53; 107; 133"),
-        ("C", f"D5,5 tsek. D{g.DSG_SADDLE_CBORE:g} gl. 5,5 speredi", 4, "-9; +15", "145; 185"),
+        ("C", f"D5,5 tsek. D{g.DSG_SADDLE_CBORE:g} gl. 5,5 speredi", 4,
+         "; ".join(f"{dx:+g}" for dx in bracket_offsets), "145; 185"),
         ("D", "M5 gl. 12 speredi (BK12 Z)", 2, "+-23", f"{g.Z_BK_MOUNT:g}".replace(".", ",")),
         ("E", "M5 gl. 12 v verhnem tortse", 3, "0; +-25", f"po t. {Z_MOTOR_MOUNT:g}"),
     ], "Poz. 22: otverstiya. X - ot osi, Y - ot niza")
@@ -745,7 +748,7 @@ def sheet3(msp, ox):
         "Parallelnost ploskostej <= 0,05.",
         "4 vinta M5x60 speredi cherez support i paket;",
         "zahod v DSG 9 nom., glubina rezby 12.",
-        "Privalochnaya ploskost flantsa: X +23 ot osi",
+        f"Privalochnaya ploskost flantsa: X {g.X_NUT_FACE:+g} ot osi",
         "supporta, k BK12. Lyski flantsa - speredi i szadi.",
     ])
 
